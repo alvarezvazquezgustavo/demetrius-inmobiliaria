@@ -264,7 +264,7 @@ El usuario pegó una lista de 7 bloques (redactada con otra IA). Se aplicó comp
 - **`#asesores`** (antes de las reseñas): directorio con filtros y páginas (6 por página) y modal de perfil con formulario a WhatsApp del asesor. Hoy solo está Gerardo Yair Ocaña Vázquez (sin foto: se ven sus iniciales; idioma: Español). Hay 2 perfiles de ejemplo comentados.
 - **Mapa:** interruptor «Buscar al mover el mapa» (en el menú 🌐 y bajo el mapa): lista las propiedades del área visible y resalta sus tarjetas. Los marcadores del panel ahora llevan `id`; el del Luviano, `selector: ".prop-destacada"`.
 - **Botón flotante de llamada** (`#telFloat`) arriba del de WhatsApp. Su centro va en la misma línea que el de WhatsApp: en computadora `right:29px` (52 px; WhatsApp mide 58 px con `right:26px`) y en celular (≤640 px) `right:18px`, igual que WhatsApp (52 px). El 2026-11-19 el usuario vio que en celular quedaba 11 px a la izquierda (seguía con 29 px); se corrigió y se midió en 360, 375, 640, 641, 1024 y 1440 px. Si cambia el tamaño o la orilla de `.wa-float`, hay que cambiar también `.tel-float`.
-- **Encabezado** (medido en el navegador): completo ≥ 1820 px; compacto con «Agendar cita» 1560–1819; sin ese botón 1440–1559; muy compacto 1340–1439; **hamburguesa ≤ 1339 px** (antes 1309; mismo número en `principal.js`). En celular el selector es un ícono redondo; Instagram y TikTok se ocultan desde **480 px** (antes 380).
+- **Encabezado** (medido en el navegador): completo ≥ 1820 px; compacto con «Agendar cita» 1560–1819; sin ese botón 1440–1559; muy compacto 1340–1439; **hamburguesa ≤ 1339 px** (antes 1309; mismo número en `principal.js`). En celular el selector es un ícono redondo; Instagram y TikTok se ocultan desde **480 px** (antes 380). Desde el 2026-11-30 esa regla vive en `estilos.css` y aplica también en Yéucate y la ficha (antes estaba en `modulos.css`, que solo carga el inicio, y en esas páginas el ☰ se salía 2 px a 390 px; ver §5e).
 - **Textos corregidos a petición del usuario:** títulos sin comillas, «Ciudad Bugambilias», «2da Sección», «La mejor ubicación», «Área de Asador», «Área condominal» y Balanty «$3,300,000.00 M.N.». También en `supabase/catalogo-inicial.sql`. El menú ya no dice «Blog»: ahora Calculadoras, Asesores y Reseñas (el ancla `#blog` sigue existiendo).
 - **Edificio Luviano:** ahora dice `$80,000,000.00 M.N.` y `$500,000.00 M.N. / mes` (HTML, JSON-LD, mapa y `llms`). Lo indicó el texto pegado; antes estaba «por confirmar». **Falta que el usuario lo confirme.**
 - **Años de experiencia:** «12+» de `#nosotros` pasó a «10+», igual que el resto del sitio. Falta que el usuario confirme cuál es el correcto.
@@ -291,6 +291,27 @@ El usuario preguntó qué faltaba para evitar demandas o denuncias. Se revisó l
 - Lo que ya cumplía: precios en M.N. con nota del tipo de cambio, Aviso de Privacidad con la autoridad actual (Secretaría Anticorrupción y Buen Gobierno), Términos con PROFECO, imágenes ilustrativas, descargos de las calculadoras («no es un avalúo», «no constituye una cotización oficial»), reseñas moderadas.
 - Probado con un servidor local de prueba (scratchpad) con datos de ejemplo y sin ellos: 1440 y 390 px, español e inglés, las tres páginas; sin desbordamiento; sin errores de consola salvo el 400 de Supabase de siempre.
 
+## 5e. Herramientas de diseño y ajustes del análisis (2026-11-30)
+
+El usuario pidió instalar 5 herramientas de GitHub para diseño y revisión visual, analizar la página con ellas y proponer cambios **antes** de hacerlos.
+
+- **Instaladas en global (`~/.claude/skills/`)**, revisadas antes de instalar (README oficial, contenido de la skill y versión publicada hace más de 2 semanas):
+  - `web-design-guidelines` (vercel-labs/agent-skills): ~100 reglas de interfaz de Vercel. Se instaló con `npx skills@1.8.1 add vercel-labs/agent-skills --skill web-design-guidelines -g -a claude-code -y`; la huella SHA-256 de `references/command.md` coincide con la oficial (`d246b026…0e234`).
+  - `design-taste-frontend` (Leonxlnx/taste-skill): **solo para revisar**. Trae un hook `Stop` (corre su `gate.mjs` al terminar cada respuesta mientras la skill está en uso) y está hecha para construir o rediseñar: reescribe textos, cambia paleta y fuentes, una sección por pantalla. **No aplicar su estilo en este sitio** (regla 1 de §2).
+  - `playwright-cli` 0.1.24 (Microsoft) y su skill. El programa quedó en `~/.npm-global/bin/playwright-cli`: se instaló con `npm install -g --prefix ~/.npm-global` porque `/usr/local/lib/node_modules` es de root (**no usar `sudo`**). El usuario agregó esa carpeta al PATH en `~/.zshrc` (la línea quedó repetida dos veces; no afecta). Playwright bloquea páginas `file://`: necesita un servidor local.
+  - `awesome-design-md` no se instaló; sirvió de modelo para `DESIGN.md`. `screenshot-to-code` quedó pendiente: necesita API keys de pago y genera Tailwind/React, que la CSP del sitio no permite.
+- **Límite del sandbox de Claude:** desde sus comandos no puede abrir puertos locales ni arrancar Chrome (macOS lo bloquea). Por eso Playwright y el verificador de taste-skill los corre el usuario en su Terminal, y Claude revisa la página en el navegador integrado con `preview_start` + `.claude/launch.json` (configuración `demetrius-prueba`, que arranca `scripts/servidor-prueba.py` del scratchpad; si el scratchpad se borró, hay que volver a escribirlo). `.claude/` es local: no se sube a GitHub ni se publica.
+- **Cambios aplicados (grupo A; el usuario dijo «Solo los del grupo A»):**
+  - La regla de ≤480 px que oculta Instagram y TikTok pasó de `modulos.css` a `estilos.css`: antes, en Yéucate y la ficha, entre 381 y ~410 px se veían los 5 íconos y el ☰ se salía 2 px de la pantalla.
+  - Área táctil invisible: `.hamburger::before` (44×45 px; las barras siguen midiendo 30×21) y `.prop-cta::after` (~40 px de alto; el enlace mide 16). No cambia cómo se ve.
+  - `aria-hidden="true"` en 15 SVG de íconos que están dentro de enlaces con `aria-label` (redes y WhatsApp flotante de las tres páginas). Los otros 4 SVG de `index.html` ya estaban dentro de un `<span aria-hidden="true">`.
+  - `spellcheck="false"` en los 2 campos de correo (`#valCorreo`, `#asCorreo`).
+  - `transition: all` de `.yeu-chip` (`yeucate.css`) → `background-color, color, border-color, transform`.
+  - `DESIGN.md` nuevo: guía visual con los valores reales del CSS (colores, fuentes, radios, componentes, cortes, accesibilidad, qué no hacer). Bloqueado con 404 en `netlify.toml` y `.htaccess`. Si no coincide con el CSS, manda el CSS.
+- **Probado** en el navegador integrado con la CSP real: 1440, 1024, 430, 414, 390 y 360 px en las tres páginas. A 390 px el ☰ queda a 22 px de la orilla; tocar junto a las barras abre el menú; `DESIGN.md` da 404; ningún archivo local con error.
+- **Lo que ya cumplía** (no se tocó): enlace para saltar al contenido, un solo `h1`, títulos en orden, `alt` y medidas en todas las fotos, portada precargada con `fetchpriority="high"`, `prefers-reduced-motion`, `:focus-visible`, `overscroll-behavior: contain` en los modales, sin bloqueo de zoom.
+- **Propuestas NO aplicadas (grupo B, esperan visto bueno):** subir a ~11 px los textos de 8.3–9.9 px en celular (datos del Luviano y etiquetas del buscador); `text-wrap: balance` en títulos («ZMG» queda sola en la portada en celular); `font-variant-numeric: tabular-nums` en comparador y calculadoras; ocultar la burbuja «¿Tienes dudas? Escríbenos» mientras se ve el aviso de cookies.
+
 ## 6. Seguridad (OWASP)
 
 - **CSP estricta**, con la misma regla en `_headers` (Netlify y Cloudflare Pages) y en `.htaccess` (Apache):
@@ -306,7 +327,7 @@ El usuario preguntó qué faltaba para evitar demandas o denuncias. Se revisó l
 - `/panel/` lleva `noindex, nofollow` (meta, `X-Robots-Tag` en `_headers` y `.htaccess`), `Cache-Control: no-store` y `Disallow: /panel/` en `robots.txt`.
 - Otras cabeceras: HSTS de 2 años con preload, `X-Frame-Options DENY`, `frame-ancestors 'none'`, COOP `same-origin-allow-popups`, Permissions-Policy restrictiva y `X-XSS-Protection 0`.
 - `netlify.toml` solo maneja redirecciones. GitHub Pages **no puede** enviar cabeceras.
-- Archivos internos bloqueados con 404: `supabase/`, `.env*`, `_headers`, `netlify.toml`, `CLAUDE.md`.
+- Archivos internos bloqueados con 404: `supabase/`, `.env*`, `_headers`, `netlify.toml`, `CLAUDE.md` y, desde el 2026-11-30, `DESIGN.md`.
 - `.env` está en `.gitignore`. `.env.example` solo contiene marcadores.
 
 ## 7. Reseñas (Supabase)
@@ -444,7 +465,7 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
   - 0 violaciones de CSP;
   - sin desbordamiento horizontal.
 - Servidor local que aplica `_headers`, para probar la CSP real.
-  - **El scratchpad se borra al reiniciarse la sesión** (pasó el 2026-11-14): el servidor de prueba, el Supabase simulado y el visor de WebKit hay que volver a escribirlos cuando hagan falta. El servidor actual es `tools/servidor.py <sitio> <puerto>` (sirve la carpeta con la CSP real, sin `upgrade-insecure-requests`, y cambia el ID de Analytics por `G-PRUEBA1234`).
+  - **El scratchpad se borra al reiniciarse la sesión** (pasó el 2026-11-14): el servidor de prueba, el Supabase simulado y el visor de WebKit hay que volver a escribirlos cuando hagan falta. El servidor actual es `scripts/servidor-prueba.py <sitio> <puerto>` en el scratchpad (sirve la carpeta con la CSP real, sin `upgrade-insecure-requests`, cambia el ID de Analytics por `G-PRUEBA1234` y bloquea `supabase/`, `CLAUDE.md` y `DESIGN.md`). El sandbox de Claude no deja abrir puertos: se arranca con `preview_start` usando `.claude/launch.json` (configuración `demetrius-prueba`, puerto 8799; ver §5e).
   - Si el navegador integrado está oculto, las capturas fallan: primero se muestra el panel y después se captura. Tras cambiar el ancho hay que esperar 1–2 s antes de medir (el encabezado anima su margen).
 - **Enlace temporal para otra computadora u otra red** (2026-11-11, mientras no hay dominio): túnel rápido de Cloudflare (`cloudflared tunnel --url http://127.0.0.1:<puerto>`, sin cuenta) hacia un servidor de solo lectura que bloquea `supabase/`, `CLAUDE.md`, `_headers`, `netlify.toml` y los archivos con punto, no lista carpetas, pone `noindex` en todo y quita el ID de Analytics. La dirección `https://…trycloudflare.com` cambia cada vez y solo funciona con la Mac prendida y la sesión abierta. No es publicar el sitio.
   - **Desde el 2026-11-19 vive en `~/Herramientas-Demetrius/`** (fuera del sitio, a petición del usuario, para que no se borre al reiniciar la sesión): `servidor-enlace.py`, `cloudflared` 2026.10.4 (sha256 del programa `fdec0f9a…c883a9`, firma Cloudflare Inc. 68WVV388M8, notarizado) e `iniciar-enlace.sh`.
@@ -471,7 +492,7 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
     - Para entrar al panel se usa una página auxiliar del servidor de prueba (`/__prueba/entrar.html?como=asesor|admin&ir=%23vista`), que vive en el scratchpad y no en el sitio.
     - Cada enlace abre una pestaña nueva y Safari se vuelve lento: hay que esperar de 25 a 60 s por captura, y si se traba, cerrar Safari con `simctl terminate`.
     - El servidor simulado debe responder **fuera** de su candado; si no, una foto que Safari lee lento bloquea las demás peticiones.
-- Encabezado: el menú hamburguesa se activa en ≤1309 px (antes 1259; cambió el 2026-11-05 al agregar el ícono de "Iniciar sesión"). Se midió en 11 anchos, de 360 a 1920 px, en las tres páginas: nada se encima ni desborda.
+- Encabezado: el menú hamburguesa se activa en ≤1339 px (1259 → 1309 el 2026-11-05 al agregar el ícono de "Iniciar sesión"; 1309 → 1339 el 2026-11-14 con el selector de moneda e idioma). Se midió en 11 anchos, de 360 a 1920 px, en las tres páginas: nada se encima ni desborda.
 
 ## 11. Decisiones del 2026-11-02
 
@@ -494,6 +515,12 @@ Del 2026-11-19 (revisión legal, ver §5d; se le recomendó llevarlo con su abog
 - [ ] Definir cuánto tiempo se guardan los documentos del panel y cómo se borran si un cliente lo pide (hoy nadie borra un aprobado desde el panel).
 - [ ] Verificación en dos pasos en Gmail, WhatsApp Business, Facebook, Instagram, TikTok, GitHub, Supabase y el registrador del dominio.
 - [ ] Seguir la iniciativa del Congreso de Jalisco (oct-2026) para el registro obligatorio de agentes inmobiliarios (todavía no es ley).
+
+Del 2026-11-30 (herramientas de diseño, ver §5e):
+
+- [ ] (Opcional) Decidir si se aplica el grupo B del análisis (tamaño de letra en celular, títulos balanceados, cifras alineadas, burbuja de WhatsApp con el aviso de cookies).
+- [ ] (Opcional) screenshot-to-code: si se quiere, elegir carpeta y conseguir al menos una API key (OpenAI, Anthropic o Gemini).
+- [ ] Dar permiso para subir a GitHub los cambios del 2026-11-30 (grupo A y `DESIGN.md`).
 
 Del 2026-11-14 (módulos nuevos, ver §5c):
 

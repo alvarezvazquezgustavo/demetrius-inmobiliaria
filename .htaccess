@@ -33,7 +33,7 @@ AddCharset UTF-8 .txt .xml .webmanifest
   RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
   # 4) Archivos internos: carpeta supabase/, notas del proyecto y archivos de configuración de otros servidores
-  RewriteRule ^(supabase/|_headers$|netlify\.toml$|CLAUDE\.md$) - [R=404,L]
+  RewriteRule ^(supabase/|_headers$|netlify\.toml$|CLAUDE\.md$|DESIGN\.md$) - [R=404,L]
 </IfModule>
 
 # Bloqueo adicional de archivos sensibles

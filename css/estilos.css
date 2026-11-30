@@ -484,7 +484,10 @@ header.is-scrolled{
     color:var(--dorado-oscuro);font-weight:700;
     border-bottom:1px solid var(--dorado);padding-bottom:2px;
     white-space:nowrap;
+    position:relative;
   }
+  /* Área táctil invisible de unos 40px de alto (el enlace mide 16px), sin cambiar cómo se ve */
+  .prop-cta::after{content:'';position:absolute;inset:-12px -6px;}
   /* ---------- PROPIEDADES VENDIDAS ---------- */
   /* Banda diagonal que cruza toda la foto: se entiende de un vistazo que ya se vendió (o rentó) */
   .sello-vendida{
@@ -1230,7 +1233,10 @@ header.is-scrolled{
     padding:0;
     z-index:101;
     flex:none;
+    position:relative;
   }
+  /* Área táctil invisible de 44×45px (las 3 barras miden 30×21): más fácil de tocar en celular, sin cambiar cómo se ve */
+  .hamburger::before{content:'';position:absolute;inset:-12px -7px;}
   .hamburger span{
     width:100%;
     height:2.5px;
@@ -1728,6 +1734,12 @@ header.is-scrolled{
   }
   @keyframes sheet-in{from{transform:translateY(100%);}to{transform:none;}}
 
+  /* Celulares: Instagram y TikTok se ocultan desde 480px en las tres páginas (en el inicio ya no caben con el
+     selector de moneda e idioma; en Yéucate y la ficha, con 5 íconos, el ☰ se salía 2px a 390px). Antes esta
+     regla solo vivía en modulos.css, que carga únicamente el inicio. */
+  @media (max-width: 480px){
+    .social-icons a:nth-child(3), .social-icons a:nth-child(4){display:none;}
+  }
   @media (max-width: 380px){
     .social-icons a:nth-child(n+3){display:none;}
     .destacada-datos{display:grid;grid-template-columns:1fr 1fr;row-gap:12px;}

@@ -139,7 +139,7 @@
 .yeu-similar{cursor:pointer;padding:8px 12px;border-radius:var(--radius-ui);border:1px solid var(--lote-d);background:rgba(126,154,75,.1);font-size:.76rem;color:var(--grafito);transition:background-color .3s ease, transform .3s var(--ease-apple);}
 .yeu-ficha-acciones .cta-btn{display:block;margin:0;max-width:none;text-align:center;padding:16px;}
 .yeu-filtros{display:flex;flex-wrap:wrap;gap:8px;}
-.yeu-chip{cursor:pointer;padding:10px 16px;border-radius:var(--radius-ui);border:1px solid rgba(58,58,58,.18);background:#fff;font-size:.8rem;color:var(--grafito);transition:all .3s ease;}
+.yeu-chip{cursor:pointer;padding:10px 16px;border-radius:var(--radius-ui);border:1px solid rgba(58,58,58,.18);background:#fff;font-size:.8rem;color:var(--grafito);transition:background-color .3s ease, color .3s ease, border-color .3s ease, transform .3s ease;}
 .yeu-chip.activo{background:var(--negro);color:var(--hueso);border-color:var(--negro);}
 .yeu-switch{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--grafito);cursor:pointer;}
 .yeu-switch input{position:absolute;opacity:0;pointer-events:none;}

@@ -538,11 +538,8 @@ input:focus-visible + .interruptor{outline:2px solid var(--dorado);outline-offse
   .desktop-nav{display:none;}
   .hamburger{display:flex;}
 }
-/* Celulares: con el selector de moneda e idioma ya no caben los 5 íconos; Instagram y TikTok se ocultan
-   desde 480px (antes se ocultaban, junto con «Iniciar sesión», desde 380px) */
-@media (max-width: 480px){
-  .social-icons a:nth-child(3), .social-icons a:nth-child(4){display:none;}
-}
+/* Celulares: la regla que oculta Instagram y TikTok desde 480px se pasó a estilos.css (2026-11-30) para que
+   también aplique en Yéucate y en la ficha, que no cargan este archivo. */
 
 @media (max-width: 980px){
   .herr-grid{grid-template-columns:1fr;gap:22px;}
