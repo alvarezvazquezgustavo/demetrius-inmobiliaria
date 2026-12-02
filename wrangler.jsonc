@@ -1,0 +1,34 @@
+// =========================================================
+//  Demetrius Grupo Inmobiliario — Cloudflare (Workers con archivos estáticos)
+//  Lo lee Cloudflare al publicar desde GitHub (Workers Builds: `npx wrangler deploy`).
+//  Publica esta carpeta tal cual. Los archivos internos se excluyen en .assetsignore;
+//  las cabeceras de seguridad viven en _headers y las redirecciones en _redirects.
+//  No lleva llaves ni contraseñas: la cuenta se conecta desde el panel de Cloudflare.
+// =========================================================
+{
+  // Debe llamarse igual que el Worker creado en el panel de Cloudflare.
+  "name": "demetrius-inmobiliaria",
+  // Versión del entorno de Cloudflare con la que se probó. No cambiarla sin volver a probar.
+  "compatibility_date": "2026-11-15",
+  // Programa pequeño: entrega los videos por partes (Safari) y el index.html de las carpetas.
+  "main": "cloudflare/sitio.js",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // Las direcciones conservan .html, igual que en Google, el sitemap, el JSON-LD y los llms.
+    "html_handling": "none",
+    // Lo que no existe muestra 404.html con estado 404.
+    "not_found_handling": "404-page",
+    // Los videos pasan primero por el programa para poder entregarse por partes.
+    "run_worker_first": ["/*.MP4", "/*.mp4"]
+  },
+  // Solo el dominio propio: sin direcciones *.workers.dev ni de vista previa,
+  // para que no existan copias de la página en los buscadores.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "inmobiliariademetrius.com", "custom_domain": true },
+    // www se manda a la dirección sin www con una regla de redirección del panel (ver CLAUDE.md §5f).
+    { "pattern": "www.inmobiliariademetrius.com", "custom_domain": true }
+  ]
+}

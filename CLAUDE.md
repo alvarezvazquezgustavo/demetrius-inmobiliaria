@@ -16,7 +16,7 @@ Este archivo reúne las decisiones tomadas y las convenciones que hay que respet
 | Teléfono / WhatsApp | +52 33 5107 0944 · `https://wa.me/5213351070944` |
 | Correo | `inmobiliariademetrius@gmail.com`. Antes la página decía `inmobiliriademetrius@gmail.com` (sin la "a"); el 2026-11-08 el usuario pidió usar el de su ficha de negocio y se cambió en todo el sitio (8 archivos) |
 | Horario | Abierto las 24 horas, los 7 días (confirmado el 2026-11-08). Está en el JSON-LD (`openingHoursSpecification`), en el pie de las tres páginas y en `llms.txt`/`llms-full.txt` |
-| Dominio previsto | `https://inmobiliariademetrius.com`, **todavía no comprado** |
+| Dominio previsto | `https://inmobiliariademetrius.com`, **todavía no comprado**. Se comprará en Cloudflare Registrar: $11.17 USD al año (precio del 2026-12-01), un solo pago anual, sin mensualidades |
 | Redes | Facebook `share/1Hd4mDmCfW`, Instagram `@residencial_demetrius`, TikTok `@demetrius.inmobiliaria` |
 
 Todos estos datos viven en `ENV_CONFIG`, al inicio de `js/principal.js`. Cámbialos ahí, no en cada sección.
@@ -26,7 +26,7 @@ Todos estos datos viven en `ENV_CONFIG`, al inicio de `js/principal.js`. Cámbia
 
 1. **Prohibido cambiar textos**, tipografías (Playfair Display / Montserrat) y variables de color (`:root` en `css/estilos.css`). Solo se agrega contenido nuevo cuando el usuario lo pide.
 2. **No se renombran las fotos del catálogo.** Están sincronizadas con GitHub. Ver la sección 3.
-3. **No publicar el sitio** hasta tener el dominio. GitHub Pages está **desactivado**: no activarlo, no conectar Netlify ni Cloudflare.
+3. **No publicar el sitio** hasta tener el dominio. GitHub Pages está **desactivado**: no activarlo. El hosting elegido es **Cloudflare** (Workers con archivos estáticos, ver §5f): se conecta solo cuando el dominio esté comprado y con permiso del usuario. No conectar Netlify.
 4. **Pedir permiso antes de cada `git push`.** Primero se confirma con el usuario y después se sube.
 5. Los originales del usuario en `~/Downloads` **nunca se modifican**: solo se copian.
 6. No iniciar sesión en el WhatsApp Web del usuario. Si hace falta información del catálogo de WhatsApp, se le piden capturas o el texto.
@@ -307,14 +307,45 @@ El usuario pidió instalar 5 herramientas de GitHub para diseño y revisión vis
   - `aria-hidden="true"` en 15 SVG de íconos que están dentro de enlaces con `aria-label` (redes y WhatsApp flotante de las tres páginas). Los otros 4 SVG de `index.html` ya estaban dentro de un `<span aria-hidden="true">`.
   - `spellcheck="false"` en los 2 campos de correo (`#valCorreo`, `#asCorreo`).
   - `transition: all` de `.yeu-chip` (`yeucate.css`) → `background-color, color, border-color, transform`.
-  - `DESIGN.md` nuevo: guía visual con los valores reales del CSS (colores, fuentes, radios, componentes, cortes, accesibilidad, qué no hacer). Bloqueado con 404 en `netlify.toml` y `.htaccess`. Si no coincide con el CSS, manda el CSS.
+  - `DESIGN.md` nuevo: guía visual con los valores reales del CSS (colores, fuentes, radios, componentes, cortes, accesibilidad, qué no hacer). Bloqueado con 404 en `netlify.toml` y `.htaccess`; en Cloudflare no se sube (`.assetsignore`). Si no coincide con el CSS, manda el CSS.
 - **Probado** en el navegador integrado con la CSP real: 1440, 1024, 430, 414, 390 y 360 px en las tres páginas. A 390 px el ☰ queda a 22 px de la orilla; tocar junto a las barras abre el menú; `DESIGN.md` da 404; ningún archivo local con error.
 - **Lo que ya cumplía** (no se tocó): enlace para saltar al contenido, un solo `h1`, títulos en orden, `alt` y medidas en todas las fotos, portada precargada con `fetchpriority="high"`, `prefers-reduced-motion`, `:focus-visible`, `overscroll-behavior: contain` en los modales, sin bloqueo de zoom.
 - **Propuestas NO aplicadas (grupo B, esperan visto bueno):** subir a ~11 px los textos de 8.3–9.9 px en celular (datos del Luviano y etiquetas del buscador); `text-wrap: balance` en títulos («ZMG» queda sola en la portada en celular); `font-variant-numeric: tabular-nums` en comparador y calculadoras; ocultar la burbuja «¿Tienes dudas? Escríbenos» mientras se ve el aviso de cookies.
 
+## 5f. Publicación en Cloudflare (2026-12-01)
+
+El usuario no quiere mensualidades. Se comparó Netlify con Cloudflare y se eligió **Cloudflare (Workers con archivos estáticos)**. Los archivos quedaron listos en la carpeta; **no se ha conectado nada**: falta comprar el dominio y el permiso para subirlos a GitHub.
+
+- **Por qué no Netlify:** el plan gratis da 300 créditos al mes con tope duro (cada publicación cuesta 15, cada GB 20 y cada 10 mil peticiones 2). Con el peso de las fotos y el video alcanza para unas 2,500–3,500 visitas al mes; al acabarse, el sitio se **pausa** («Site not available») hasta el mes siguiente o hasta pagar el plan Personal ($9 USD/mes).
+- **Por qué Workers y no Pages:** en Workers los archivos estáticos son gratis y sin tope de visitas ni de tráfico. Cloudflare Pages quita el `.html` de las direcciones (308) y Cloudflare ya no lo recomienda para proyectos nuevos.
+- **Archivos nuevos:**
+  - `wrangler.jsonc`: nombre `demetrius-inmobiliaria` (debe ser igual al del Worker en el panel de Cloudflare); publica la carpeta tal cual (`assets.directory: "."`); `html_handling: "none"` (las direcciones conservan `.html`, igual que en el sitemap, el JSON-LD y los `llms`); `not_found_handling: "404-page"`; `run_worker_first` solo para `.MP4`/`.mp4`; sin direcciones `*.workers.dev` ni de vista previa (para que no haya copias en buscadores); dominios propios `inmobiliariademetrius.com` y `www.inmobiliariademetrius.com`. No lleva llaves.
+  - `.assetsignore` (mismo formato que `.gitignore`): lo que no se sube (ver §6, «Archivos internos»). Si algún día hace falta `/.well-known/`, agregar `!.well-known/`.
+  - `_redirects`: `/` → `/index.html` y `/panel/` → `/panel/index.html` (200; con `html_handling: "none"` Cloudflare no busca solo el `index.html` de una carpeta) y `/yeucate` → `/yeucate.html` (301). **No** agregar `/index.html` → `/`: haría un ciclo con el respaldo del Worker.
+  - `cloudflare/sitio.js`: el Worker. Solo corre en dos casos; todo lo demás lo entrega Cloudflare directo:
+    1. **Videos `.MP4`:** Cloudflare responde 200 con el archivo completo aunque el navegador pida un pedazo, y Safari (iPhone, iPad y Mac) no reproduce un video sin respuestas 206. El Worker corta el pedazo pedido: 206 con `Content-Range`, 416 si está fuera del archivo, y respeta `If-Range`.
+    2. **Respaldo de carpetas:** si la dirección termina en `/`, busca su `index.html`; si no existe, sale `404.html` con estado 404.
+- **Límites del plan gratis:** los archivos estáticos no cuentan. El Worker tiene 100 mil peticiones al día (solo videos y carpetas); si se pasara, esas direcciones darían 429 ese día, sin cobro. Workers Builds: 3,000 minutos de compilación al mes.
+- **No cambia nada visible:** `_headers` queda igual (13 reglas de 100; la CSP mide 858 caracteres de 2,000 por renglón). Se suben 112 archivos y ninguno interno.
+- **Probado** en local, con un `ASSETS` simulado (scratchpad, `prueba-cf/prueba.mjs`): video sin rango 200; `0-1`, `1000-` y `-500` → 206 con `Content-Range` correcto; fuera de rango 416; varios rangos 200; `If-Range` distinto 200; video de celular 206; HEAD 200; `/` y `/panel/` 200; `/no-existe` 404. La lista de subida se sacó con `git ls-files --others --exclude-from=.assetsignore`. **No** se probó con `wrangler` (no está instalado; instalarlo necesita permiso).
+- **Hay que comprobar en el Cloudflare real** (después de conectar):
+  - que las cabeceras de `_headers` (CSP, HSTS…) salen en `/`, `/panel/`, `/yeucate.html` y `/propiedad.html?id=…` (las dos primeras pasan por `_redirects` o por el Worker);
+  - 404 en `/CLAUDE.md`, `/DESIGN.md`, `/supabase/propiedades.sql`, `/wrangler.jsonc`, `/cloudflare/sitio.js`, `/.htaccess`, `/_headers` y `/_redirects`;
+  - `curl -sI -r 0-1 https://inmobiliariademetrius.com/DJI_0373.MP4` → `206` y `Content-Range: bytes 0-1/…`;
+  - que el video de la portada de Yéucate se reproduce en un iPhone.
+- **Pasos para conectar** (cuando el dominio esté comprado y cada paso con permiso del usuario):
+  1. Subir a GitHub estos archivos (regla 4).
+  2. Cloudflare → Workers & Pages → Create → Import a repository → `alvarezvazquezgustavo/demetrius-inmobiliaria`, rama `main`. Nombre: `demetrius-inmobiliaria`; comando de compilación: vacío; comando de publicación: `npx wrangler deploy`.
+  3. Al publicar, las `routes` de `wrangler.jsonc` crean los dos dominios y sus DNS (el dominio tiene que estar en la misma cuenta de Cloudflare).
+  4. SSL/TLS → Edge Certificates → **Always Use HTTPS**.
+  5. Rules → Redirect Rules → plantilla «Redirect from WWW to root» (301).
+  6. Hacer las comprobaciones de arriba. Después, Search Console (verificación con registro TXT) y enviar `sitemap.xml`.
+- Una vez conectado, **cada push a `main` publica el sitio solo**: la regla 4 (permiso antes de cada push) importa todavía más.
+- `netlify.toml` y `.htaccess` se quedan como alternativas (Netlify / Apache); hoy no se usan.
+
 ## 6. Seguridad (OWASP)
 
-- **CSP estricta**, con la misma regla en `_headers` (Netlify y Cloudflare Pages) y en `.htaccess` (Apache):
+- **CSP estricta**, con la misma regla en `_headers` (Cloudflare y Netlify) y en `.htaccess` (Apache):
   - **Nada de scripts ni estilos en línea.**
   - **Nada de `innerHTML`**: se usa el helper `el()` y se sanitiza con `limpiar()`.
 - Archivos de código:
@@ -326,8 +357,10 @@ El usuario pidió instalar 5 herramientas de GitHub para diseño y revisión vis
 - Desde el 2026-11-14, `connect-src` permite también `https://open.er-api.com` (tipo de cambio USD/MXN del selector de moneda), en `_headers` y en `.htaccess`. Es una consulta sin datos personales.
 - `/panel/` lleva `noindex, nofollow` (meta, `X-Robots-Tag` en `_headers` y `.htaccess`), `Cache-Control: no-store` y `Disallow: /panel/` en `robots.txt`.
 - Otras cabeceras: HSTS de 2 años con preload, `X-Frame-Options DENY`, `frame-ancestors 'none'`, COOP `same-origin-allow-popups`, Permissions-Policy restrictiva y `X-XSS-Protection 0`.
-- `netlify.toml` solo maneja redirecciones. GitHub Pages **no puede** enviar cabeceras.
-- Archivos internos bloqueados con 404: `supabase/`, `.env*`, `_headers`, `netlify.toml`, `CLAUDE.md` y, desde el 2026-11-30, `DESIGN.md`.
+- Redirecciones: en Cloudflare, `_redirects` más las reglas del panel para www y https (§5f); en Netlify, `netlify.toml`; en Apache, `.htaccess`. GitHub Pages **no puede** enviar cabeceras.
+- Archivos internos:
+  - En Cloudflare **no se suben** (`.assetsignore`): los archivos con punto (`.htaccess`, `.gitignore`, `.env.example`, `.claude/`…), `supabase/`, `CLAUDE.md`, `DESIGN.md`, `cloudflare/`, `wrangler.jsonc` y `netlify.toml`. Quien los pida recibe la página 404.
+  - En las alternativas se bloquean con 404: en `.htaccess`, `supabase/`, `_headers`, `netlify.toml`, `CLAUDE.md` y `DESIGN.md` (y 403 a todo lo que empieza con punto); en `netlify.toml`, `.env*`, `supabase/`, `_headers`, `CLAUDE.md` y `DESIGN.md`. Ojo: Netlify **no** bloquea `/netlify.toml`, `/.htaccess` ni `/.gitignore` (no tienen nada secreto; no se corrigió porque se eligió Cloudflare).
 - `.env` está en `.gitignore`. `.env.example` solo contiene marcadores.
 
 ## 7. Reseñas (Supabase)
@@ -456,6 +489,7 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
 | `e79d50c` | Las 48 propiedades escritas a mano pasan al panel sin cambiar cómo se ven (`catalogo-inicial.sql`) |
 | `8e3e22a` | Correo `inmobiliariademetrius@gmail.com`, horario 24/7 y Google Analytics `G-HENM9J0QYE` |
 | `4894760` | Analytics en subpáginas, moneda e idioma, calculadoras, valuación, asesores, comparador, botón de llamada y ajustes legales de la NOM-247 (2026-11-22) |
+| `b8ba200` | Menú en celular de las subpáginas, áreas táctiles, `aria-hidden` en íconos, `DESIGN.md` y notas (2026-11-30) |
 
 ## 10. Cómo se prueba
 
@@ -516,11 +550,18 @@ Del 2026-11-19 (revisión legal, ver §5d; se le recomendó llevarlo con su abog
 - [ ] Verificación en dos pasos en Gmail, WhatsApp Business, Facebook, Instagram, TikTok, GitHub, Supabase y el registrador del dominio.
 - [ ] Seguir la iniciativa del Congreso de Jalisco (oct-2026) para el registro obligatorio de agentes inmobiliarios (todavía no es ley).
 
+Del 2026-12-01 (Cloudflare, ver §5f):
+
+- [x] ~~Dar permiso para subir a GitHub los archivos de Cloudflare (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`), el comentario de `_headers` y estas notas.~~ El usuario dijo «Sí, súbelos» el 2026-12-02. Subirlos no publica nada: Cloudflare todavía no está conectado.
+- [ ] Con el dominio comprado: conectar el repositorio en Workers Builds y prender **Always Use HTTPS** y la regla «Redirect from WWW to root» (pasos en §5f).
+- [ ] Hacer las comprobaciones de §5f en el sitio real, sobre todo que el video de Yéucate se reproduce en un iPhone.
+- [ ] (Opcional, propuesta sin aplicar) Cambiar el 1259 por 1309 en `js/propiedad.js:60` y `js/yeucate.js:56`, para que coincida con el corte del menú hamburguesa.
+
 Del 2026-11-30 (herramientas de diseño, ver §5e):
 
 - [ ] (Opcional) Decidir si se aplica el grupo B del análisis (tamaño de letra en celular, títulos balanceados, cifras alineadas, burbuja de WhatsApp con el aviso de cookies).
 - [ ] (Opcional) screenshot-to-code: si se quiere, elegir carpeta y conseguir al menos una API key (OpenAI, Anthropic o Gemini).
-- [ ] Dar permiso para subir a GitHub los cambios del 2026-11-30 (grupo A y `DESIGN.md`).
+- [x] ~~Dar permiso para subir a GitHub los cambios del 2026-11-30 (grupo A y `DESIGN.md`).~~ El usuario dijo «Sí, súbelos»; se subieron el 2026-11-30 (commit `b8ba200`). Esta anotación y la fila del historial quedaron solo en la carpeta local: se suben con el siguiente cambio que el usuario apruebe.
 
 Del 2026-11-14 (módulos nuevos, ver §5c):
 
@@ -534,7 +575,7 @@ Del 2026-11-14 (módulos nuevos, ver §5c):
 
 De antes:
 
-- [ ] Comprar el dominio `inmobiliariademetrius.com`: el usuario dijo que lo compra a fin de noviembre de 2026. Recomendado: comprarlo y publicar en **Netlify** (la página ya está preparada para Netlify: `netlify.toml` con redirecciones y bloqueos 404, y `_headers`; en Cloudflare Pages harían falta un `_redirects` y revisar los bloqueos).
+- [ ] Comprar el dominio `inmobiliariademetrius.com` en **Cloudflare Registrar** ($11.17 USD al año, un solo pago anual). El 2026-12-01 el usuario dijo que lo compra «mañana». Conviene que quede a nombre del responsable legal o de la empresa, con un correo del negocio y verificación en dos pasos; hay que confirmar el correo de verificación de ICANN en menos de 15 días o el dominio se suspende. Después se publica en Cloudflare según §5f (decidido el 2026-12-01; antes se recomendaba Netlify).
 - [ ] Ejecutar en Supabase la versión nueva de `supabase/propiedades.sql` y después `supabase/catalogo-inicial.sql` (guía, punto 7.1).
 - [x] ~~**Site URL** de Supabase = `https://inmobiliariademetrius.com`~~ (2026-11-08, captura del usuario). - [x] GA4 listo (ver abajo). Nota: el 2026-11-08 el usuario primero mandó un código de **Google Tag Manager** (`GTM-W5LBNN49`): **no se usa**. La página carga GA4 directo (`gtag/js`, solo con consentimiento); `gtm.js` no está permitido en la CSP y GTM permitiría meter scripts desde fuera. Se le pidió el ID de medición de GA4 (analytics.google.com → Administrar → Flujos de datos). **Search Console** espera al dominio (pide verificarlo).
 - [ ] Activar el panel del equipo (`supabase/GUIA-PANEL.md`):

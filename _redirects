@@ -1,0 +1,13 @@
+# =========================================================
+#  Demetrius Grupo Inmobiliario — redirecciones de Cloudflare
+#  Las lee Cloudflare al publicar; este archivo no se sirve.
+#  Con "html_handling": "none" (wrangler.jsonc) Cloudflare no busca solo el index.html
+#  de una carpeta: estas dos reglas lo hacen (cloudflare/sitio.js tiene el mismo respaldo).
+#  www → sin www y http → https se configuran en el panel de Cloudflare (CLAUDE.md §5f).
+# =========================================================
+
+/ /index.html 200
+/panel/ /panel/index.html 200
+
+# Dirección corta para compartir el desarrollo
+/yeucate /yeucate.html 301

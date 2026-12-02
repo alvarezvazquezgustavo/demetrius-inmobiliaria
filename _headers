@@ -1,6 +1,6 @@
 # =========================================================
 #  Demetrius Grupo Inmobiliario — Cabeceras HTTP (OWASP Secure Headers)
-#  Lo leen Netlify y Cloudflare Pages. GitHub Pages NO permite cabeceras propias.
+#  Lo leen Cloudflare (Workers, el hosting elegido; ver wrangler.jsonc) y Netlify. GitHub Pages NO permite cabeceras propias.
 #  Si agregas un script, estilo, fuente o servicio externo nuevo, agrégalo a la CSP.
 # =========================================================
 

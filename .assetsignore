@@ -1,0 +1,23 @@
+# =========================================================
+#  Demetrius Grupo Inmobiliario — archivos que NO se suben a Cloudflare
+#  Lo lee wrangler al publicar (mismo formato que .gitignore).
+#  Lo que está aquí no existe en el sitio publicado: quien lo pida recibe la página 404.
+# =========================================================
+
+# Archivos y carpetas que empiezan con punto: .assetsignore, .gitignore, .htaccess,
+# .env.example, .claude/ (si algún día se necesita /.well-known/, agregar: !.well-known/)
+.*
+
+# Notas internas del proyecto
+CLAUDE.md
+DESIGN.md
+
+# SQL, guías y PDF del panel
+supabase/
+
+# Programa y configuración de Cloudflare (corren en Cloudflare, no se sirven como archivos)
+cloudflare/
+wrangler.jsonc
+
+# Configuración de Netlify (alternativa que no se usa)
+netlify.toml
