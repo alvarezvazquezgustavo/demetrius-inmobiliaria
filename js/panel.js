@@ -1,5 +1,5 @@
 /* Demetrius Grupo Inmobiliario — panel del equipo (panel/index.html)
-   Vistas: #mis · #nueva · #editar/<id> · #validacion · #todas · #equipo (las tres últimas, solo admin)
+   Vistas: #mis · #nueva · #editar/<id> · #validacion · #todas · #equipo · #resenas (las cuatro últimas, solo admin)
            #documentos · #bitacora (solo admin): js/panel-documentos.js, con verificación en dos pasos.
    Ocultar botones aquí es solo comodidad: la base de datos (RLS) decide qué puede hacer cada quien. */
 (() => {
@@ -71,7 +71,7 @@
       $('#dlgConfirmarTitulo').textContent = titulo;
       $('#dlgConfirmarTexto').textContent = texto || '';
       campo.hidden = !comentario;
-      area.value = '';
+      area.value = (comentario && comentario.inicial) || '';
       area.removeAttribute('aria-invalid');
       error.hidden = true;
       if (comentario) { $('#dlgConfirmarEtiqueta').textContent = comentario.etiqueta; area.placeholder = comentario.ejemplo || ''; }
@@ -154,7 +154,7 @@
       if (evento === 'SIGNED_OUT' && !saliendo) location.replace('login.html?motivo=sesion');
     });
     $('#pnSalir').addEventListener('click', () => salir('salida'));
-    if (esAdmin) { actualizarContador(); actualizarContadorDocs(); }
+    if (esAdmin) { actualizarContador(); actualizarContadorDocs(); actualizarContadorResenas(); }
     vigilarInactividad();
     window.addEventListener('hashchange', mostrarVista);
     mostrarVista();
@@ -182,6 +182,7 @@
     validacion: { seccion: 'vista-validacion', titulo: 'Por validar', admin: true },
     todas: { seccion: 'vista-todas', titulo: 'Todas las propiedades', admin: true },
     equipo: { seccion: 'vista-equipo', titulo: 'Equipo', admin: true },
+    resenas: { seccion: 'vista-resenas', titulo: 'Reseñas', admin: true },
     // Estas dos las maneja js/panel-documentos.js (antes piden la verificación en dos pasos)
     documentos: { seccion: 'vista-documentos', titulo: 'Documentos', seguro: true },
     bitacora: { seccion: 'vista-bitacora', titulo: 'Bitácora de documentos', admin: true, seguro: true }
@@ -209,6 +210,7 @@
     else if (vista === 'validacion') cargarValidacion();
     else if (vista === 'todas') cargarTodas();
     else if (vista === 'equipo') cargarEquipo();
+    else if (vista === 'resenas') cargarResenas();
     else if (VISTAS[vista].seguro) {
       if (window.PanelDocumentos) window.PanelDocumentos.mostrar(vista, contextoDocumentos);
       else errorGlobal('No se pudo cargar el apartado de Documentos. Recarga la página.');
@@ -534,6 +536,198 @@
       el('div', { clase: 'pn-campo' }, el('label', { for: rol.id }, 'Rol'), rol),
       el('label', { clase: 'pn-check', for: activo.id }, activo, 'Cuenta activa'),
       guardar);
+  }
+
+  /* =========================================================
+     RESEÑAS (admin) — tabla "resenas" (supabase/resenas.sql + supabase/resenas-panel.sql)
+     Solo se cambian "aprobada" y "respuesta": el texto, el nombre y la calificación nunca se editan.
+     ========================================================= */
+  const CAMPOS_RESENA = 'id,created_at,nombre,anonimo,perfil,zona,calificacion,comentario,aprobada,respuesta,respondida_at';
+  const AVISO_SQL_RESENAS = 'No se pudo guardar el cambio. Si es la primera vez que usas esta sección, falta ejecutar en Supabase el archivo supabase/resenas-panel.sql (guía del panel, punto 9).';
+  let filtroResenas = 'revisar';
+  let resenas = [];
+  const nombreResena = (r) => (r.anonimo || !r.nombre ? 'Anónimo' : r.nombre);
+
+  // Reseñas por publicar (número junto a «Reseñas» en el menú)
+  async function actualizarContadorResenas(total) {
+    let n = total;
+    if (n === undefined) {
+      const { count, error } = await sb.from('resenas').select('id', { count: 'exact', head: true }).eq('aprobada', false);
+      if (error) return;
+      n = count || 0;
+    }
+    const c = $('#pnContadorResenas');
+    c.textContent = String(n);
+    c.hidden = !n;
+  }
+
+  $$('#filtrosResenas .chip').forEach(chip => chip.addEventListener('click', () => {
+    $$('#filtrosResenas .chip').forEach(c => { c.classList.toggle('active', c === chip); c.setAttribute('aria-pressed', String(c === chip)); });
+    filtroResenas = chip.dataset.filtro;
+    pintarResenas();
+  }));
+
+  // ¿Ya se ejecutó supabase/resenas-panel.sql? Sin él, la base de datos solo deja ver las publicadas.
+  // Se revisa con un cambio que no toca ninguna reseña (id inexistente): sin permiso responde 42501.
+  let permisoResenas = null;
+  async function revisarPermisoResenas() {
+    if (permisoResenas !== null) return permisoResenas;
+    const { error } = await sb.from('resenas').update({ aprobada: false }).eq('id', '00000000-0000-0000-0000-000000000000');
+    if (error && String(error.code) === '42501') return (permisoResenas = false);
+    if (!error) permisoResenas = true;
+    return true;
+  }
+
+  async function cargarResenas() {
+    const lista = $('#listaResenas');
+    $('#vacioResenas').hidden = true;
+    cargandoEn(lista, 'Cargando reseñas…');
+    const [respuesta, permiso] = await Promise.all([
+      sb.from('resenas').select(CAMPOS_RESENA).order('created_at', { ascending: false }),
+      revisarPermisoResenas()
+    ]);
+    $('#avisoResenasSql').hidden = permiso;
+    if (respuesta.error) { lista.replaceChildren(); return manejarError(respuesta.error); }
+    resenas = respuesta.data || [];
+    pintarResenas();
+  }
+
+  function pintarResenas() {
+    const porRevisar = resenas.filter(r => !r.aprobada);
+    const publicadas = resenas.filter(r => r.aprobada);
+    const n = { revisar: porRevisar.length, publicadas: publicadas.length, todas: resenas.length };
+    $$('#filtrosResenas [data-n]').forEach(s => { s.textContent = String(n[s.dataset.n]); });
+    actualizarContadorResenas(porRevisar.length);
+    const visibles = filtroResenas === 'revisar' ? porRevisar : filtroResenas === 'publicadas' ? publicadas : resenas;
+    $('#listaResenas').replaceChildren(...visibles.map(tarjetaResena));
+    $('#vacioResenasTitulo').textContent = filtroResenas === 'revisar' ? 'No hay reseñas por revisar'
+      : filtroResenas === 'publicadas' ? 'Todavía no hay reseñas publicadas' : 'Todavía no hay reseñas';
+    $('#vacioResenas').hidden = visibles.length > 0;
+  }
+
+  function tarjetaResena(r) {
+    const estrellas = Math.max(1, Math.min(5, Math.round(Number(r.calificacion) || 0)));
+    const detalle = [r.perfil, r.zona].filter(Boolean).join(' · ');
+    const acciones = [];
+    if (!r.aprobada) acciones.push(boton('Publicar', 'pn-btn-primario', b => publicarResena(r, b)));
+    acciones.push(boton(r.respuesta ? 'Editar respuesta' : 'Responder', 'pn-btn-borde', b => responderResena(r, b)));
+    if (r.aprobada) acciones.push(boton('Quitar de la página', 'pn-btn-peligro', b => ocultarResena(r, b)));
+    acciones.push(boton('Borrar', 'pn-btn-peligro', b => borrarResena(r, b)));
+    return el('article', { clase: 'pn-item pn-resena', 'data-id': r.id },
+      el('div', { clase: 'pn-item-cuerpo' },
+        el('div', { clase: 'pn-item-top' },
+          el('span', { clase: `pn-estado pn-estado--${r.aprobada ? 'publicada' : 'en_validacion'}` }, r.aprobada ? 'Publicada' : 'Por revisar'),
+          el('span', { clase: 'pn-item-fecha' }, `Recibida el ${formatoFecha(r.created_at)}`)),
+        el('p', { clase: 'pn-resena-estrellas', role: 'img', 'aria-label': `${estrellas} de 5 estrellas` },
+          el('span', { 'aria-hidden': 'true' }, '★'.repeat(estrellas)),
+          el('span', { clase: 'pn-resena-estrellas-vacias', 'aria-hidden': 'true' }, '★'.repeat(5 - estrellas))),
+        el('p', { clase: 'pn-resena-texto' }, r.comentario),
+        el('p', { clase: 'pn-resena-autor' }, el('b', {}, nombreResena(r)), detalle ? ` · ${detalle}` : null),
+        r.respuesta
+          ? el('div', { clase: 'pn-resena-respuesta' },
+            el('b', {}, 'Respuesta de Demetrius'),
+            el('p', {}, r.respuesta),
+            r.respondida_at ? el('span', { clase: 'pn-item-fecha' }, `Respondida el ${formatoFecha(r.respondida_at)}`) : null)
+          : null),
+      el('div', { clase: 'pn-item-acciones' }, acciones));
+  }
+
+  function errorResena(err) {
+    const codigo = String((err && err.code) || '');
+    if (codigo === 'SIN_FILAS') {
+      errorGlobal('Esa reseña ya no existe o alguien más la cambió. La lista se actualizó.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      cargarResenas();
+      return;
+    }
+    // Sin el SQL de resenas-panel.sql, la base de datos responde «permission denied» (42501)
+    if (codigo === '42501') {
+      permisoResenas = false;
+      $('#avisoResenasSql').hidden = false;
+      errorGlobal(AVISO_SQL_RESENAS);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    manejarError(err);
+  }
+
+  async function guardarResena(r, cambios, textoOk, b) {
+    if (b) b.disabled = true;
+    try {
+      const { data, error } = await sb.from('resenas').update(cambios).eq('id', r.id).select(CAMPOS_RESENA);
+      if (error) throw error;
+      if (!data || !data.length) throw { code: 'SIN_FILAS' };
+      Object.assign(r, data[0]);
+      errorGlobal('');
+      toast(textoOk);
+      pintarResenas();
+    } catch (err) {
+      if (b) b.disabled = false;
+      errorResena(err);
+    }
+  }
+
+  async function publicarResena(r, b) {
+    const ok = await confirmar({
+      titulo: '¿Publicar esta reseña?',
+      texto: `La reseña de ${nombreResena(r)} aparecerá en la página de inmediato, en la sección de reseñas.`,
+      aceptar: 'Publicar'
+    });
+    if (ok) guardarResena(r, { aprobada: true }, 'Reseña publicada en la página.', b);
+  }
+
+  async function ocultarResena(r, b) {
+    const ok = await confirmar({
+      titulo: '¿Quitar de la página?',
+      texto: `La reseña de ${nombreResena(r)} dejará de verse en la página y regresará a «Por revisar». No se borra: puedes volver a publicarla.`,
+      aceptar: 'Quitar de la página',
+      peligro: true
+    });
+    if (ok) guardarResena(r, { aprobada: false }, 'La reseña ya no se ve en la página.', b);
+  }
+
+  async function responderResena(r, b) {
+    const texto = await confirmar({
+      titulo: r.respuesta ? 'Editar la respuesta' : `Responder a ${nombreResena(r)}`,
+      texto: (r.aprobada
+        ? 'Se verá en la página debajo de la reseña, como «Respuesta de Demetrius».'
+        : 'Se verá debajo de la reseña, como «Respuesta de Demetrius», cuando la publiques.')
+        + (r.respuesta ? ' Si borras todo el texto, se quita la respuesta.' : ''),
+      aceptar: 'Guardar respuesta',
+      comentario: {
+        etiqueta: 'Respuesta de Demetrius',
+        ejemplo: 'Ej. ¡Gracias por tu confianza! Fue un gusto acompañarte.',
+        inicial: r.respuesta || ''
+      }
+    });
+    if (texto === false) return;                       // canceló
+    const nueva = texto || null;
+    if (nueva === (r.respuesta || null)) return;       // no cambió nada
+    guardarResena(r, { respuesta: nueva }, nueva ? 'Respuesta guardada.' : 'Se quitó la respuesta.', b);
+  }
+
+  async function borrarResena(r, b) {
+    const ok = await confirmar({
+      titulo: '¿Borrar esta reseña?',
+      texto: `Se borrará para siempre la reseña de ${nombreResena(r)}. Esta acción no se puede deshacer.`
+        + (r.aprobada ? ' Si solo quieres que deje de verse, usa «Quitar de la página».' : ''),
+      aceptar: 'Sí, borrar',
+      peligro: true
+    });
+    if (!ok) return;
+    b.disabled = true;
+    try {
+      const { data, error } = await sb.from('resenas').delete().eq('id', r.id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw { code: 'SIN_FILAS' };
+      resenas = resenas.filter(x => x.id !== r.id);
+      errorGlobal('');
+      toast('La reseña se borró.');
+      pintarResenas();
+    } catch (err) {
+      b.disabled = false;
+      errorResena(err);
+    }
   }
 
   /* =========================================================

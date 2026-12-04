@@ -313,6 +313,21 @@
 .pn-estado--doc-aprobado{background:#E3F1E4;color:#2F6B35;}
 .pn-estado--doc-rechazado, .pn-estado--doc-subiendo{background:#FBE4E1;color:#9B2C2C;}
 
+/* Reseñas (admin) */
+.pn-resena{grid-template-columns:minmax(0, 1fr) auto;padding:18px 20px;}
+.pn-resena-estrellas{font-size:1.05rem;letter-spacing:.12em;line-height:1;color:var(--dorado);margin:2px 0 12px;}
+.pn-resena-estrellas-vacias{color:#DDD5C6;}
+.pn-resena-texto{font-size:.9rem;line-height:1.7;color:var(--negro);white-space:pre-line;overflow-wrap:anywhere;max-width:75ch;}
+.pn-resena-autor{font-size:.78rem;color:var(--grafito-suave);margin-top:10px;overflow-wrap:anywhere;}
+.pn-resena-autor b{color:var(--negro);font-weight:600;}
+.pn-resena-respuesta{
+  margin-top:12px;max-width:75ch;background:#F6F1E6;border-left:3px solid var(--dorado);border-radius:8px;
+  padding:10px 12px;font-size:.82rem;line-height:1.6;color:var(--grafito);
+}
+.pn-resena-respuesta b{display:block;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;color:var(--dorado-oscuro);}
+.pn-resena-respuesta p{white-space:pre-line;overflow-wrap:anywhere;}
+.pn-resena-respuesta .pn-item-fecha{display:block;margin-top:6px;}
+
 /* Verificación en dos pasos */
 .pn-verif{
   max-width:580px;margin:0 auto;background:#fff;border-radius:var(--radius-card);
@@ -375,8 +390,9 @@
 .pn-dialogo-acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap;}
 
 /* ---------- Responsive ---------- */
-/* El menú completo del administrador (con Documentos) necesita ~1560 px en un renglón; abajo de eso baja a su propio renglón */
-@media (max-width: 1560px){
+/* El menú completo del administrador (con Documentos y Reseñas, contadores de 2 cifras y un nombre largo)
+   necesita ~1780 px en un renglón; abajo de eso baja a su propio renglón (medido el 2026-12-03) */
+@media (max-width: 1800px){
   .pn-top{flex-wrap:wrap;gap:8px 18px;padding:10px 18px 0;}
   .pn-nav{order:3;flex:1 0 100%;margin:0 -6px;padding-bottom:4px;flex-wrap:wrap;overflow:visible;row-gap:0;}
   .pn-usuario{margin-left:auto;}
@@ -396,6 +412,7 @@
   .pn-item-foto{width:96px;}
   .pn-item-acciones{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;min-width:0;}
   .pn-item-acciones .pn-btn{flex:1 1 140px;}
+  .pn-resena{grid-template-columns:minmax(0, 1fr);padding:14px;}
   .pn-bloque{padding:18px 16px 20px;}
   .pn-fila{grid-template-columns:1fr;gap:16px;}
   .pn-fila-5{grid-template-columns:1fr 1fr;}

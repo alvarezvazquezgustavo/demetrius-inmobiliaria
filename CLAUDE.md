@@ -16,7 +16,7 @@ Este archivo reúne las decisiones tomadas y las convenciones que hay que respet
 | Teléfono / WhatsApp | +52 33 5107 0944 · `https://wa.me/5213351070944` |
 | Correo | `inmobiliariademetrius@gmail.com`. Antes la página decía `inmobiliriademetrius@gmail.com` (sin la "a"); el 2026-11-08 el usuario pidió usar el de su ficha de negocio y se cambió en todo el sitio (8 archivos) |
 | Horario | Abierto las 24 horas, los 7 días (confirmado el 2026-11-08). Está en el JSON-LD (`openingHoursSpecification`), en el pie de las tres páginas y en `llms.txt`/`llms-full.txt` |
-| Dominio previsto | `https://inmobiliariademetrius.com`, **todavía no comprado**. Se comprará en Cloudflare Registrar: $11.17 USD al año (precio del 2026-12-01), un solo pago anual, sin mensualidades |
+| Dominio | `https://inmobiliariademetrius.com`. **Comprado el 2026-12-03** en Cloudflare Registrar: $11.17 USD al año, un solo pago anual, sin mensualidades. Vence el 2027-12-03, con renovación automática prendida. **La página está publicada ahí desde el 2026-12-03** (Cloudflare Workers, §5f) |
 | Redes | Facebook `share/1Hd4mDmCfW`, Instagram `@residencial_demetrius`, TikTok `@demetrius.inmobiliaria` |
 
 Todos estos datos viven en `ENV_CONFIG`, al inicio de `js/principal.js`. Cámbialos ahí, no en cada sección.
@@ -26,7 +26,7 @@ Todos estos datos viven en `ENV_CONFIG`, al inicio de `js/principal.js`. Cámbia
 
 1. **Prohibido cambiar textos**, tipografías (Playfair Display / Montserrat) y variables de color (`:root` en `css/estilos.css`). Solo se agrega contenido nuevo cuando el usuario lo pide.
 2. **No se renombran las fotos del catálogo.** Están sincronizadas con GitHub. Ver la sección 3.
-3. **No publicar el sitio** hasta tener el dominio. GitHub Pages está **desactivado**: no activarlo. El hosting elegido es **Cloudflare** (Workers con archivos estáticos, ver §5f): se conecta solo cuando el dominio esté comprado y con permiso del usuario. No conectar Netlify.
+3. **El sitio está publicado en Cloudflare** (Workers con archivos estáticos, ver §5f) desde el 2026-12-03, con permiso del usuario («conectamos la pagina»). GitHub Pages está **desactivado**: no activarlo. No conectar Netlify. Cada push a `main` vuelve a publicar el sitio solo (regla 4).
 4. **Pedir permiso antes de cada `git push`.** Primero se confirma con el usuario y después se sube.
 5. Los originales del usuario en `~/Downloads` **nunca se modifican**: solo se copian.
 6. No iniciar sesión en el WhatsApp Web del usuario. Si hace falta información del catálogo de WhatsApp, se le piden capturas o el texto.
@@ -314,7 +314,7 @@ El usuario pidió instalar 5 herramientas de GitHub para diseño y revisión vis
 
 ## 5f. Publicación en Cloudflare (2026-12-01)
 
-El usuario no quiere mensualidades. Se comparó Netlify con Cloudflare y se eligió **Cloudflare (Workers con archivos estáticos)**. Los archivos quedaron listos en la carpeta; **no se ha conectado nada**: falta comprar el dominio y el permiso para subirlos a GitHub.
+El usuario no quiere mensualidades. Se comparó Netlify con Cloudflare y se eligió **Cloudflare (Workers con archivos estáticos)**. **Se conectó y publicó el 2026-12-03** con permiso del usuario (ver «Publicado» al final de esta sección).
 
 - **Por qué no Netlify:** el plan gratis da 300 créditos al mes con tope duro (cada publicación cuesta 15, cada GB 20 y cada 10 mil peticiones 2). Con el peso de las fotos y el video alcanza para unas 2,500–3,500 visitas al mes; al acabarse, el sitio se **pausa** («Site not available») hasta el mes siguiente o hasta pagar el plan Personal ($9 USD/mes).
 - **Por qué Workers y no Pages:** en Workers los archivos estáticos son gratis y sin tope de visitas ni de tráfico. Cloudflare Pages quita el `.html` de las direcciones (308) y Cloudflare ya no lo recomienda para proyectos nuevos.
@@ -328,19 +328,19 @@ El usuario no quiere mensualidades. Se comparó Netlify con Cloudflare y se elig
 - **Límites del plan gratis:** los archivos estáticos no cuentan. El Worker tiene 100 mil peticiones al día (solo videos y carpetas); si se pasara, esas direcciones darían 429 ese día, sin cobro. Workers Builds: 3,000 minutos de compilación al mes.
 - **No cambia nada visible:** `_headers` queda igual (13 reglas de 100; la CSP mide 858 caracteres de 2,000 por renglón). Se suben 112 archivos y ninguno interno.
 - **Probado** en local, con un `ASSETS` simulado (scratchpad, `prueba-cf/prueba.mjs`): video sin rango 200; `0-1`, `1000-` y `-500` → 206 con `Content-Range` correcto; fuera de rango 416; varios rangos 200; `If-Range` distinto 200; video de celular 206; HEAD 200; `/` y `/panel/` 200; `/no-existe` 404. La lista de subida se sacó con `git ls-files --others --exclude-from=.assetsignore`. **No** se probó con `wrangler` (no está instalado; instalarlo necesita permiso).
-- **Hay que comprobar en el Cloudflare real** (después de conectar):
-  - que las cabeceras de `_headers` (CSP, HSTS…) salen en `/`, `/panel/`, `/yeucate.html` y `/propiedad.html?id=…` (las dos primeras pasan por `_redirects` o por el Worker);
-  - 404 en `/CLAUDE.md`, `/DESIGN.md`, `/supabase/propiedades.sql`, `/wrangler.jsonc`, `/cloudflare/sitio.js`, `/.htaccess`, `/_headers` y `/_redirects`;
-  - `curl -sI -r 0-1 https://inmobiliariademetrius.com/DJI_0373.MP4` → `206` y `Content-Range: bytes 0-1/…`;
-  - que el video de la portada de Yéucate se reproduce en un iPhone.
-- **Pasos para conectar** (cuando el dominio esté comprado y cada paso con permiso del usuario):
-  1. Subir a GitHub estos archivos (regla 4).
-  2. Cloudflare → Workers & Pages → Create → Import a repository → `alvarezvazquezgustavo/demetrius-inmobiliaria`, rama `main`. Nombre: `demetrius-inmobiliaria`; comando de compilación: vacío; comando de publicación: `npx wrangler deploy`.
-  3. Al publicar, las `routes` de `wrangler.jsonc` crean los dos dominios y sus DNS (el dominio tiene que estar en la misma cuenta de Cloudflare).
-  4. SSL/TLS → Edge Certificates → **Always Use HTTPS**.
-  5. Rules → Redirect Rules → plantilla «Redirect from WWW to root» (301).
-  6. Hacer las comprobaciones de arriba. Después, Search Console (verificación con registro TXT) y enviar `sitemap.xml`.
-- Una vez conectado, **cada push a `main` publica el sitio solo**: la regla 4 (permiso antes de cada push) importa todavía más.
+- **Publicado el 2026-12-03.** El usuario hizo los clics en el panel de Cloudflare, desde otra Mac, guiado con capturas:
+  1. Compute → Workers & Pages → Create application → From Git repository → GitHub (app con acceso solo a `demetrius-inmobiliaria`). Nombre `demetrius-inmobiliaria`, *Build command* vacío, *Deploy command* `npx wrangler deploy`, *Path* `/`, token creado automáticamente («demetrius-inmobiliaria build token»), sin variables. **Preview builds apagado** y «Protect with Cloudflare Access» apagado. La primera compilación salió bien al primer intento. Cloudflare no agregó commits, ramas ni PRs al repositorio (`main` siguió en `374f6ef`).
+  2. SSL/TLS → Edge Certificates → **Always Use HTTPS** prendido: `http://` → 301 a `https://`.
+  3. Rules → plantilla «Redirect from WWW to root»: *wildcard* `https://www.*` → `https://${1}`, 301, **Preserve query string** marcado. Cloudflare avisó que `www` «no parece pasar por su proxy», porque es un dominio propio del Worker y no un registro DNS común; se eligió «Ignore and deploy rule anyway». **No** crear un registro DNS nuevo para `www`: chocaría con el del Worker. Funciona: `www…/propiedad.html?id=x` → 301 a `https://inmobiliariademetrius.com/propiedad.html?id=x`.
+  4. **Medidor de Cloudflare (RUM / Web Analytics) apagado.** Cloudflare lo prende solo en los dominios del plan gratis e inyecta `static.cloudflareinsights.com/beacon.min.js` en el HTML; la CSP lo bloqueaba y salía un error en la consola. El dominio no aparecía en Observability → Analytics → Web analytics, así que hubo que darlo de alta (asistente «Get started», «Done») y luego entrar a Manage site → «Real User Measurements (RUM)» → **Disable** → Update. Tardó un par de minutos en dejar de inyectarse. **No usar «Delete»** (según otros usuarios, el medidor puede volver). Si el error de CSP reaparece, revisar ahí; **no** agregar ese dominio a la CSP.
+- **Comprobado en el sitio publicado** (curl de solo lectura y navegador integrado, 2026-12-03):
+  - `/`, `/index.html`, `/yeucate.html`, `/propiedad.html?id=…`, `/panel/` y `/panel/login.html` → 200 con CSP y HSTS. El panel lleva `X-Robots-Tag: noindex, nofollow` y `Cache-Control: no-store`. `/yeucate` → 301 a `/yeucate.html`. `/no-existe` → 404. `robots.txt`, `sitemap.xml` y `llms.txt` salen con su `Content-Type` y `charset=utf-8`.
+  - 404 en `/CLAUDE.md`, `/DESIGN.md`, `/supabase/propiedades.sql`, `/wrangler.jsonc`, `/cloudflare/sitio.js`, `/.htaccess`, `/_headers`, `/_redirects`, `/.gitignore`, `/netlify.toml` y `/.assetsignore`.
+  - Videos (GET con rango): `DJI_0373.MP4` `0-1` → 206 `bytes 0-1/5096291`; `DJI_0373-celular.MP4` → 206 `bytes 0-1/2718576`; fuera de rango → 416. Ojo: un `curl -I` (HEAD) con `-r` da 200, como en la prueba local; para comprobar hay que usar GET (`curl -r 0-1 -D - -o /dev/null`).
+  - Inicio: 49 tarjetas (48 del panel), 37 vendidas, 11 marcadores en el mapa (el mapa carga al verlo), 0 fotos rotas, sin desbordamiento. Yéucate: 83 lotes y el video de portada carga (`readyState` 4). 0 errores de consola después de apagar el medidor de Cloudflare.
+  - `robots.txt` publicado es idéntico al local (Cloudflare no antepone el suyo). GPTBot, ClaudeBot y Googlebot reciben 200.
+  - Falta: reproducir el video de Yéucate en un iPhone real e iniciar sesión en el panel publicado.
+- **Cada push a `main` publica el sitio solo** (Workers Builds tarda ~1 minuto): la regla 4 (permiso antes de cada push) importa todavía más. Con eso, `CLAUDE.md` tampoco se publica (`.assetsignore`), pero el push sí dispara una compilación.
 - `netlify.toml` y `.htaccess` se quedan como alternativas (Netlify / Apache); hoy no se usan.
 
 ## 6. Seguridad (OWASP)
@@ -377,7 +377,7 @@ El usuario no quiere mensualidades. Se comparó Netlify con Cloudflare y se elig
   - grants explícitos, para que funcione aunque esté apagado "Automatically expose new tables";
   - un trigger anti-spam (10 por minuto);
   - la vista `resenas_resumen` con `security_invoker`.
-- Moderación: el usuario aprueba (`aprobada = true`) o responde desde el Table Editor. La guía está en `supabase/GUIA-RESENAS.md`.
+- Moderación: el usuario aprueba (`aprobada = true`) o responde desde el Table Editor. La guía está en `supabase/GUIA-RESENAS.md`. Desde el 2026-12-03 también se hace desde el panel del equipo (sección **Reseñas**, ver §7d).
 
 ## 7b. Panel del equipo y propiedades (2026-11-05)
 
@@ -418,7 +418,7 @@ El usuario pidió un acceso privado para el equipo: los asesores cargan propieda
   - **Fotos `sitio/…`:** `fotos_validas` acepta `sitio/<archivo>` (sin `/`, con extensión de imagen). El trigger solo deja que el admin las agregue; el asesor solo conserva las que ya tenía. El panel nunca las manda a borrar de Storage.
   - Si una cuenta no está activa, se cierra la sesión y aparece un aviso en el acceso.
 - **Sin registro público:** el usuario crea las cuentas en Supabase (Authentication → Users) y debe apagar "Allow new users to sign up". El primer admin se hace con un `update` que viene en la guía; los demás se activan desde **Equipo**.
-- **El panel solo funciona con la página publicada**: hoy no hay dominio.
+- **El panel ya está en línea** desde el 2026-12-03: `https://inmobiliariademetrius.com/panel/login.html` responde con `noindex` y `no-store`. No se ha probado iniciar sesión en el sitio publicado.
 - **El SQL ya se ejecutó en el Supabase real** (2026-11-05, «Success. No rows returned»). Se verificó, solo leyendo y sin sesión:
   - el público lee `propiedades` (`[]`);
   - se niegan `select=*`, `comentario_admin`, `perfiles` y crear una propiedad;
@@ -440,9 +440,35 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
 - **Verificación en dos pasos:** TOTP de Supabase (`mfa.enroll`/`challengeAndVerify`). El QR llega como SVG y se muestra desde un `blob:` (la CSP ya permitía `blob:` en `img-src`). En celular aparece «Abrir en mi app de autenticación» (`otpauth://`). Para reiniciarla a alguien: `delete from auth.mfa_factors where user_id = …` (está en la guía).
 - **Bitácora:** guarda persona, acción, documento, detalle, IP (`cf-connecting-ip`/`x-real-ip`/`x-forwarded-for`) y navegador. Vista `#bitacora` solo admin, con filtros; en celular la tabla se vuelve tarjetas.
 - **Cierre por inactividad:** el panel cierra la sesión tras 30 minutos sin actividad (`motivo=inactividad` en el login). Subir un archivo cuenta como actividad.
-- **Menú del panel:** con «Documentos», el menú completo del admin necesita ~1560 px; en ≤1560 px baja a su propio renglón y puede ocupar dos (antes el corte era 1320).
+- **Menú del panel:** con «Documentos», el menú completo del admin necesitaba ~1560 px (antes el corte era 1320). Desde el 2026-12-03, con «Reseñas», el corte es **1800 px** (ver §7d): en ≤1800 px baja a su propio renglón y puede ocupar dos (tres en celular).
 - **Aviso de Privacidad** (2026-11-07, a petición del usuario): se agregó en la sección 2 el punto «Documentación de la operación» y en la sección 5 un párrafo de que se resguarda en Supabase (servidores posiblemente fuera de México, espacio privado, dos pasos y registro de consultas). La fecha del aviso pasó a 7 de noviembre de 2026. Conviene que lo revise un abogado.
 - **Probado:** SQL en PGlite con 110 casos (ejecutado dos veces). Panel completo contra un Supabase simulado (ver §10) en 1440, 1280, 1024, 800 y 390 px, y en el motor de Safari (WKWebView).
+
+## 7d. Reseñas en el panel (2026-12-03)
+
+El usuario preguntó cómo aceptar reseñas y pidió («Si») una sección en el panel para no entrar a Supabase. Se subió a GitHub el 2026-12-03 con permiso del usuario («Sí, súbela»), **sin** la imagen nueva para compartir (ver §12).
+
+- **Archivos:**
+  - `supabase/resenas-panel.sql` (nuevo; idempotente; requiere `resenas.sql` y `propiedades.sql`). Agrega tres políticas para `authenticated` con `es_admin()`: ver todas, actualizar y borrar. También `grant update (aprobada, respuesta)` y `grant delete` a `authenticated`, y la regla `resenas_respuesta_largo` (máximo 1,000 caracteres, `not valid` para no revisar lo que ya existe; acepta `''` para no bloquear reseñas viejas con respuesta vacía). `resenas.sql` ahora avisa en su encabezado que, si se vuelve a ejecutar, hay que correr después `resenas-panel.sql`: su `revoke update, delete` quita esos permisos.
+  - `panel/index.html`: enlace «Reseñas» (solo admin, con contador `#pnContadorResenas`) y sección `#vista-resenas` con el aviso `#avisoResenasSql`, filtros (Por revisar, Publicadas, Todas) y la lista.
+  - `js/panel.js`: vista `resenas` (admin). Bloque «RESEÑAS (admin)» antes del formulario. `confirmar()` acepta `comentario.inicial` (texto ya escrito). El contador se pide al entrar como admin.
+  - `js/panel-comun.js`: mensaje para `resenas_respuesta_largo`.
+  - `css/panel.css`: estilos `pn-resena-*` y el corte del menú, de 1560 a 1800 px.
+  - Guías: `GUIA-PANEL.md` tiene el punto 9 nuevo (Reseñas); «Problemas comunes» pasó a ser el 10. `GUIA-RESENAS.md` §5 manda al panel. **`GUIA-PANEL.pdf` quedó desactualizado** (no tiene el punto 9): Claude no puede arrancar Chrome desde el sandbox para regenerarlo.
+- **Qué hace:**
+  - **Publicar** (`aprobada = true`).
+  - **Quitar de la página** (regresa a «Por revisar» sin borrarse).
+  - **Responder / Editar respuesta**: si se vacía el texto, se quita la respuesta; la fecha la pone el trigger de siempre.
+  - **Borrar**: para siempre, con confirmación.
+  - El texto, el nombre y la calificación **no** se pueden cambiar (permisos por columna), como prometen los Términos.
+- **Si falta el SQL:** el panel lo detecta con un `update` a un id inexistente (`00000000-…`). Sin permiso responde 42501; no toca ninguna fila. En ese caso muestra el aviso amarillo, y solo se ven las publicadas. Ese 403 sale en la consola mientras no se ejecute el SQL.
+- **Probado** con un Supabase simulado en Python (`scripts/servidor-panel.py` del scratchpad; configuración `demetrius-panel-prueba` de `.claude/launch.json`, puerto 8796; datos inventados; cuentas `admin@prueba.test` / `asesor@prueba.test`):
+  - publicar, responder, editar, quitar respuesta, quitar de la página y borrar, con contadores y menú al día;
+  - el aviso cuando falta el SQL;
+  - el asesor no ve la sección (`#resenas` → `#mis`);
+  - a 1801 px todo el encabezado cabe en un renglón, incluso en el peor caso (nombre largo y contadores de 2 cifras: necesita 1,781 px); a 1800 px el menú baja a su propio renglón; a 1024 px ocupa dos y a 375 px tres, sin desbordamiento;
+  - 0 errores de consola, salvo el 403 a propósito de la prueba sin SQL.
+  - **SQL probado en PGlite** (0.5.16, instalado en el scratchpad con permiso del usuario; caché de npm propia en el scratchpad porque `~/.npm` tiene archivos de root): 45 casos, dos corridas, todos bien, con los `resenas.sql` y `propiedades.sql` reales. Cubre: antes del SQL el admin recibe 42501 (lo que activa el aviso); el archivo se ejecuta dos veces sin error; público, asesor, admin desactivado y sesión sin usuario siguen viendo solo las publicadas y no publican, responden ni borran; el admin ve todas, publica, responde (con fecha), quita la respuesta, quita de la página y borra; 1,001 caracteres → 23514 y 1,000 entra; nadie cambia texto, nombre, calificación ni fechas (42501); una reseña vieja con respuesta `''` se puede publicar; el resumen público solo cuenta las publicadas; si se vuelve a ejecutar `resenas.sql` el admin pierde el permiso y lo recupera al ejecutar otra vez `resenas-panel.sql`. Con una copia del SQL a propósito mal hecha (todas las columnas y `using (true)`) fallaron 21 casos: la prueba sí detecta errores. La prueba (`scripts/prueba-resenas.mjs`) vive en el scratchpad y se vuelve a escribir si hace falta.
 
 ## 8. SEO, GEO e IA
 
@@ -456,8 +482,10 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
   - **Los bots de entrenamiento también están PERMITIDOS** (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, Meta-ExternalAgent). Es decisión del usuario: "Mantener permitido".
   - Para todos se bloquean `/supabase/` y `/generador-og-1200x630.html`.
 - `sitemap.xml` usa image sitemap y actualiza `lastmod` en cada cambio de contenido.
-- OG y Twitter usan `og-preview.jpg` (1200×630): foto de casa de noche, panel oscuro y el **logo nuevo**.
-  - El 2026-11-02 solo se cambió el logo; el resto del diseño y los textos se conservaron.
+- OG y Twitter usan `og-preview.jpg` (1200×630). **Ojo: el cambio de abajo está solo en la carpeta local, sin subir** (ver §12, «Del 2026-12-03 (imagen para compartir)»); el sitio publicado sigue con la casa de noche. En la carpeta local, desde el 2026-12-03 es **solo el logo nuevo en versión vertical** (casita arriba, «DEMETRIUS / GRUPO INMOBILIARIO» abajo) sobre fondo `#141414`, el mismo de los logos. El usuario lo eligió entre tres (horizontal, vertical y solo la casita); la vertical se sigue leyendo cuando WhatsApp recorta la vista previa en cuadro. Sale de `~/Downloads/logos2nv/post-logo-vertical-1080.png` (logo del 2026-11-02), recortada y centrada a su tamaño original, sin ampliar. Pesa 27 KB.
+  - Antes era una foto de casa de noche con el panel oscuro y los textos «Exclusividad, inversión y estilo de vida». No se guardó en el sitio; está en el historial de GitHub.
+  - En `og:image`, `og:image:secure_url` y `twitter:image` la dirección lleva `?v=2`: Facebook y WhatsApp guardan las imágenes por dirección y no las vuelven a pedir si no cambia. **Si se vuelve a cambiar la imagen, subir el número** (`?v=3`). El JSON-LD y `sitemap.xml` siguen sin `?v`.
+  - `og:image:alt` y `twitter:image:alt` siguen diciendo «… - Propiedades Exclusivas en Guadalajara y Zapopan» (regla 1: no se cambian textos).
   - `generador-og-1200x630.html` crea un diseño **distinto** (casa con alberca). No se usa salvo que el usuario lo pida.
 
 ## 9. Git y GitHub
@@ -490,6 +518,7 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
 | `8e3e22a` | Correo `inmobiliariademetrius@gmail.com`, horario 24/7 y Google Analytics `G-HENM9J0QYE` |
 | `4894760` | Analytics en subpáginas, moneda e idioma, calculadoras, valuación, asesores, comparador, botón de llamada y ajustes legales de la NOM-247 (2026-11-22) |
 | `b8ba200` | Menú en celular de las subpáginas, áreas táctiles, `aria-hidden` en íconos, `DESIGN.md` y notas (2026-11-30) |
+| `374f6ef` | Archivos para publicar en Cloudflare Workers (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`) y §5f (2026-12-02; Cloudflare lo publicó el 2026-12-03) |
 
 ## 10. Cómo se prueba
 
@@ -501,7 +530,7 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
 - Servidor local que aplica `_headers`, para probar la CSP real.
   - **El scratchpad se borra al reiniciarse la sesión** (pasó el 2026-11-14): el servidor de prueba, el Supabase simulado y el visor de WebKit hay que volver a escribirlos cuando hagan falta. El servidor actual es `scripts/servidor-prueba.py <sitio> <puerto>` en el scratchpad (sirve la carpeta con la CSP real, sin `upgrade-insecure-requests`, cambia el ID de Analytics por `G-PRUEBA1234` y bloquea `supabase/`, `CLAUDE.md` y `DESIGN.md`). El sandbox de Claude no deja abrir puertos: se arranca con `preview_start` usando `.claude/launch.json` (configuración `demetrius-prueba`, puerto 8799; ver §5e).
   - Si el navegador integrado está oculto, las capturas fallan: primero se muestra el panel y después se captura. Tras cambiar el ancho hay que esperar 1–2 s antes de medir (el encabezado anima su margen).
-- **Enlace temporal para otra computadora u otra red** (2026-11-11, mientras no hay dominio): túnel rápido de Cloudflare (`cloudflared tunnel --url http://127.0.0.1:<puerto>`, sin cuenta) hacia un servidor de solo lectura que bloquea `supabase/`, `CLAUDE.md`, `_headers`, `netlify.toml` y los archivos con punto, no lista carpetas, pone `noindex` en todo y quita el ID de Analytics. La dirección `https://…trycloudflare.com` cambia cada vez y solo funciona con la Mac prendida y la sesión abierta. No es publicar el sitio.
+- **Enlace temporal para otra computadora u otra red** (2026-11-11, de cuando aún no había dominio; hoy basta con la página publicada): túnel rápido de Cloudflare (`cloudflared tunnel --url http://127.0.0.1:<puerto>`, sin cuenta) hacia un servidor de solo lectura que bloquea `supabase/`, `CLAUDE.md`, `_headers`, `netlify.toml` y los archivos con punto, no lista carpetas, pone `noindex` en todo y quita el ID de Analytics. La dirección `https://…trycloudflare.com` cambia cada vez y solo funciona con la Mac prendida y la sesión abierta. No es publicar el sitio.
   - **Desde el 2026-11-19 vive en `~/Herramientas-Demetrius/`** (fuera del sitio, a petición del usuario, para que no se borre al reiniciar la sesión): `servidor-enlace.py`, `cloudflared` 2026.10.4 (sha256 del programa `fdec0f9a…c883a9`, firma Cloudflare Inc. 68WVV388M8, notarizado) e `iniciar-enlace.sh`.
   - Para abrirlo: `bash ~/Herramientas-Demetrius/iniciar-enlace.sh` en segundo plano. El script revisa la firma, arranca el servidor en 127.0.0.1:8797 y el túnel con `caffeinate`; la dirección sale en un renglón con «trycloudflare.com». Al detenerlo se apagan los dos. Ya no hace falta descargar nada.
 - **Simulador de iOS** (instalado el 2026-11-05: Xcode 26.5 y el simulador de iOS 26.5, con iPhone 17, 17 Pro, 17 Pro Max y Air):
@@ -534,14 +563,14 @@ Apartado privado del panel (`#documentos`) para compartir la documentación deli
   - Se queda la foto recortada del folleto.
   - La nota "*Moneda de los importes y periodicidad de la renta por confirmar" **se queda así** por ahora. (Cambió el 2026-11-14: ahora dice M.N. y renta mensual, ver §5c; falta la confirmación del usuario.)
 - Zoi Capital Norte: el usuario **confirmó la autorización** del propietario para publicarla.
-- `og-preview.jpg` ya tiene el logo nuevo.
+- `og-preview.jpg` ya tiene el logo nuevo. (Desde el 2026-12-03 es solo el logo vertical, ver §8.)
 
 ## 12. Pendientes del usuario
 
 Del 2026-11-19 (revisión legal, ver §5d; se le recomendó llevarlo con su abogado y su contador):
 
 - [ ] Registrar ante PROFECO (Registro Público de Contratos de Adhesión) el modelo de contrato con el que comercializan, y pasar el número y el PDF para `js/config.js`.
-- [ ] Dar el domicilio de la oficina para `DOMICILIO_OFICINA` (y para el JSON-LD y los `llms`).
+- [ ] Dar el domicilio de la oficina para `DOMICILIO_OFICINA` (y para el JSON-LD y los `llms`). **2026-12-03: el usuario dijo que no tienen local ni oficina establecida.** La NOM-247 pide una dirección física para quejas: preguntar al abogado qué domicilio usar (por ejemplo, el fiscal del responsable) o dejar el campo vacío mientras tanto.
 - [ ] Decidir si se suaviza «Liderando el mercado inmobiliario de lujo en la ZMG» (`#nosotros`).
 - [ ] Ley antilavado (LFPIORPI, reformada el 16-jul-2025): la compraventa de inmuebles es actividad vulnerable; alta en el portal de PLD del SAT, identificación del cliente y avisos. Confirmar umbrales con su contador.
 - [ ] Revisar y registrar la marca «Demetrius» en el IMPI (servicios inmobiliarios).
@@ -552,10 +581,42 @@ Del 2026-11-19 (revisión legal, ver §5d; se le recomendó llevarlo con su abog
 
 Del 2026-12-01 (Cloudflare, ver §5f):
 
-- [x] ~~Dar permiso para subir a GitHub los archivos de Cloudflare (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`), el comentario de `_headers` y estas notas.~~ El usuario dijo «Sí, súbelos» el 2026-12-02. Subirlos no publica nada: Cloudflare todavía no está conectado.
-- [ ] Con el dominio comprado: conectar el repositorio en Workers Builds y prender **Always Use HTTPS** y la regla «Redirect from WWW to root» (pasos en §5f).
-- [ ] Hacer las comprobaciones de §5f en el sitio real, sobre todo que el video de Yéucate se reproduce en un iPhone.
+- [x] ~~Dar permiso para subir a GitHub los archivos de Cloudflare (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`), el comentario de `_headers` y estas notas.~~ El usuario dijo «Sí, súbelos» el 2026-12-02 y se subieron (commit `374f6ef`). Subirlos no publica nada: Cloudflare todavía no está conectado. Esta anotación y la fila del historial quedaron solo en la carpeta local: se suben con el siguiente cambio que el usuario apruebe.
+- [x] ~~Con el dominio comprado: conectar el repositorio en Workers Builds y prender **Always Use HTTPS** y la regla «Redirect from WWW to root» (pasos en §5f).~~ Hecho el 2026-12-03; también se apagó el medidor RUM de Cloudflare (§5f).
+- [ ] Probar en un iPhone real que el video de Yéucate se reproduce (lo demás de §5f ya se comprobó el 2026-12-03) y entrar al panel publicado.
 - [ ] (Opcional, propuesta sin aplicar) Cambiar el 1259 por 1309 en `js/propiedad.js:60` y `js/yeucate.js:56`, para que coincida con el corte del menú hamburguesa.
+- [x] ~~Al conectar: en **Security → Settings → AI Crawler and Agent access policies** dejar Search, Agent y Training en «Allow (do not block)» y **no** prender «Bot Preference Sync».~~ No se tocó (valor por defecto) y se comprobó el 2026-12-03: el `robots.txt` publicado es el nuestro y GPTBot/ClaudeBot/Googlebot reciben 200. Si algún día Cloudflare antepone su propio `robots.txt` o esos bots reciben 403, revisar ahí (ver §8).
+
+Del 2026-12-03 (Google):
+
+- [x] ~~Search Console.~~ Propiedad de tipo **Dominio** `inmobiliariademetrius.com`, creada y verificada con la **cuenta de Google de la empresa** (no la personal) usando el botón de Cloudflare (Domain Connect). Esto agregó el TXT `google-site-verification=…` en el DNS: **no borrarlo**, o se pierde la verificación. Al volver de Cloudflare salió un «Error 401» de Google (había dos cuentas abiertas en el navegador); se arregló entrando de nuevo a Search Console y dándole a verificar. Sitemap enviado con la **dirección completa** `https://inmobiliariademetrius.com/sitemap.xml` (en una propiedad de Dominio no acepta solo `sitemap.xml`): estado «Correcto», 2 páginas. Se pidió la indexación de `/` y `/yeucate.html` (las dos quedaron en la cola prioritaria). La portada ya quedó indexada ese mismo día (Inspección de URLs: «La URL está en Google», último rastreo 3-dic-2026 14:57, canónica la misma). Que esté indexada no quiere decir que ya salga arriba al buscar el nombre: eso tarda unos días.
+- [x] ~~Analytics con el correo de la empresa.~~ La cuenta de GA4 la había creado el usuario con su cuenta personal; el 2026-12-03 agregó el correo de la empresa como **Administrador** de la cuenta (Administrar → Gestión de accesos a la cuenta → «+» → Agregar usuarios). Así el ID `G-HENM9J0QYE` no cambia. **No** crear otra cuenta de Analytics desde el correo de la empresa: cambiaría el ID y habría que cambiar `js/config.js`. Ojo: en una ventana angosta de Safari el «+» queda escondido a la derecha del panel (se ve alejando con ⌘−).
+- [x] ~~Vincular Search Console con Analytics.~~ Hecho el 2026-12-03 (Administrar → Vinculaciones con otros productos → Vinculaciones con Search Console → Vincular): propiedad de Dominio `inmobiliariademetrius.com` con el flujo web «Página web Demetrius». Los datos de búsqueda tardan uno o dos días en verse. Para que aparezcan en el menú de Informes hay que publicar la colección «Search Console» en Informes → Biblioteca.
+- [ ] Poner `https://inmobiliariademetrius.com` como sitio web en el Perfil de Empresa de Google (Maps) y en Instagram, Facebook, TikTok y WhatsApp Business. **Sin local (2026-12-03):** el Perfil de Empresa se crea como «empresa de servicio en el área» (dirección oculta y áreas de servicio: Guadalajara, Zapopan, Tlajomulco, Tlaquepaque, Tonalá); Google suele pedir verificación por video. No usar direcciones falsas ni oficinas virtuales: Google suspende esas fichas.
+- [ ] **Perfil de Empresa de Google: creado el 2026-12-03** con la cuenta de Google de la empresa, como «Empresa de servicios» (sin local, dirección oculta; la dirección que se dio solo es para verificar). Categoría «Agencia inmobiliaria»; 14 áreas de servicio en Jalisco (ZMG, Ribera de Chapala, Tala y Chiquilistlán); teléfono 33 5107 0944; sitio web con `?utm_source=google&utm_medium=organic&utm_campaign=perfil_empresa`; chat de WhatsApp `https://wa.me/523351070944` (Google no acepta el formato con 521); abierto 24 horas; descripción de 698 caracteres sin precios ni superlativos; servicios ligados a lo que dice la página (sin «lujo»); fotos solo de Yéucate y Zoi Capital Norte (permiso confirmado, sin GPS) y logo cuadrado 1080×1080 sobre #0D0D0D (se le mandó al usuario; no está en el sitio). Se omitieron el crédito de Google Ads y la prueba de Google Workspace (esta última movería los MX de Zoho). **Falta confirmar si quedó verificado** (business.google.com/locations) y esperar a que aparezca en público; con la cuenta de la empresa se ve aunque aún no sea público.
+- [ ] (Opcional) Bing Webmaster Tools, importando desde Search Console: alimenta Bing, DuckDuckGo, Copilot y la búsqueda de ChatGPT.
+- [ ] (Opcional) Quitar la cuenta personal de Analytics cuando el correo de la empresa ya se use sin problemas.
+
+Del 2026-12-03 (reseñas en el panel, ver §7d):
+
+- [x] ~~Probar `supabase/resenas-panel.sql` en PGlite antes de que el usuario lo ejecute.~~ Hecho el 2026-12-03 con permiso del usuario («Sí, instálalo»): 45 de 45 casos, dos corridas (ver §7d).
+- [ ] Ejecutar `supabase/resenas-panel.sql` en el Supabase real (guía del panel, punto 9.1).
+- [x] ~~Dar permiso para subir los cambios a GitHub.~~ El usuario dijo «Sí, súbela» (sin la imagen para compartir) y se subieron el 2026-12-03. Se dejaron fuera a propósito `index.html`, `og-preview.jpg` y `sitemap.xml`.
+- [ ] Volver a generar `supabase/GUIA-PANEL.pdf` con el punto 9 (hace falta Chrome sin interfaz fuera del sandbox).
+
+Del 2026-12-03 (imagen para compartir):
+
+- [ ] Subir la imagen nueva para compartir (logo vertical, ver §8). Está lista en la carpeta local: `og-preview.jpg`, `index.html` (`?v=2` en `og:image`, `og:image:secure_url` y `twitter:image`) y `sitemap.xml` (`lastmod` del inicio 2026-12-03). Se comparó con GitHub: solo cambian esos 3 archivos (y `CLAUDE.md` cuando tenga notas sin subir); al subir las reseñas del panel (2026-12-03) se dejaron fuera a propósito. El usuario dijo «déjalo como está, luego vemos eso»: **no subir sin su permiso**. Hasta entonces, al compartir el enlace sale la casa de noche. La imagen anterior no quedó guardada en la carpeta; si se quiere regresar a ella, está en GitHub. Ojo: cualquier otro cambio que se suba se lleva también la imagen nueva, salvo que se deje fuera a propósito.
+
+Del 2026-12-03 (correo con el dominio):
+
+- El usuario eligió **Zoho Mail «Forever Free»** para tener un buzón con el dominio (recibir y enviar), sin mensualidades. Límites: hasta 5 cuentas de 5 GB, un solo dominio, **sin IMAP/POP** (solo la página y la app de Zoho, aparte de Gmail) y, según Zoho, «solo en algunos centros de datos». **Sí se ofrece en México:** el 2026-12-03 la página de precios que vio el usuario mostraba «Mail Free, Mex$0, gratuito para siempre, no se requiere tarjeta de crédito, hasta 5 usuarios». Los demás planes (Mail Lite Mex$18, Workplace Standard Mex$54 «más conveniente», etc.) se cobran por usuario al mes: no elegirlos.
+- Por qué no las otras: Gmail quita «Enviar como» para direcciones que no son de Google en **enero de 2027** (ya puede bloquear configuraciones nuevas), así que reenviar a Gmail y contestar desde el dominio ya no sirve. Cloudflare Email Sending a cualquier destinatario pide Workers Paid ($5 USD/mes). Google Workspace cuesta ~$7 USD por persona al mes.
+- [x] ~~Crear la cuenta de Zoho, verificar el dominio y agregar MX, SPF y DKIM.~~ Hecho por el usuario el 2026-12-03 con la verificación de un clic de Cloudflare (organización «Demetrius Grupo Inmobiliario», sector «Inmobiliarias y construcción»). Buzón y usuario superadministrador: **`contacto@inmobiliariademetrius.com`** (a nombre del responsable legal; la cuenta muestra «+1», o sea, tiene un alias más). Comprobado en el DNS público (DoH de Cloudflare): MX `10 mx.zoho.com`, `20 mx2.zoho.com`, `50 mx3.zoho.com`; SPF `v=spf1 include:zohomail.com ~all`; DKIM en `zmail._domainkey`; TXT `zoho-verification=…`. Zoho no tocó registros A/AAAA/CNAME de `@` ni de `www`. **No** prender Cloudflare Email Routing: sus MX chocan con los de Zoho.
+- [x] ~~(Recomendado) Agregar DMARC en Cloudflare DNS: TXT `_dmarc` con `v=DMARC1; p=none`.~~ Lo agregó el usuario el 2026-12-03 y se comprobó en el DNS público.
+- [ ] Probar que llega un correo de Gmail a `contacto@` y que la respuesta desde Zoho no cae en spam.
+- La cuenta de Cloudflare y los correos de recuperación se quedan en el Gmail, no en el correo del dominio (si el dominio se venciera, no llegaría el aviso).
+- La página sigue mostrando `inmobiliariademetrius@gmail.com`. Cambiarlo solo si el usuario lo pide (8 archivos, ver §1).
 
 Del 2026-11-30 (herramientas de diseño, ver §5e):
 
@@ -575,19 +636,20 @@ Del 2026-11-14 (módulos nuevos, ver §5c):
 
 De antes:
 
-- [ ] Comprar el dominio `inmobiliariademetrius.com` en **Cloudflare Registrar** ($11.17 USD al año, un solo pago anual). El 2026-12-01 el usuario dijo que lo compra «mañana». Conviene que quede a nombre del responsable legal o de la empresa, con un correo del negocio y verificación en dos pasos; hay que confirmar el correo de verificación de ICANN en menos de 15 días o el dominio se suspende. Después se publica en Cloudflare según §5f (decidido el 2026-12-01; antes se recomendaba Netlify).
-- [ ] Ejecutar en Supabase la versión nueva de `supabase/propiedades.sql` y después `supabase/catalogo-inicial.sql` (guía, punto 7.1).
-- [x] ~~**Site URL** de Supabase = `https://inmobiliariademetrius.com`~~ (2026-11-08, captura del usuario). - [x] GA4 listo (ver abajo). Nota: el 2026-11-08 el usuario primero mandó un código de **Google Tag Manager** (`GTM-W5LBNN49`): **no se usa**. La página carga GA4 directo (`gtag/js`, solo con consentimiento); `gtm.js` no está permitido en la CSP y GTM permitiría meter scripts desde fuera. Se le pidió el ID de medición de GA4 (analytics.google.com → Administrar → Flujos de datos). **Search Console** espera al dominio (pide verificarlo).
+- [x] ~~Comprar el dominio `inmobiliariademetrius.com` en **Cloudflare Registrar**.~~ El usuario lo compró el 2026-12-03 (1 año, vence el 2027-12-03, renovación automática prendida). Se le recomendó que el registrante fuera el responsable legal o la empresa, con datos reales sin acentos y el Gmail del negocio. Después se publica en Cloudflare según §5f.
+- [x] ~~Confirmar el correo de verificación de ICANN antes del 2026-12-18.~~ **No hace falta** (revisado el 2026-12-03): según la documentación de Cloudflare Registrar, la verificación solo se pide cuando el correo del registrante es distinto del correo verificado de la cuenta de Cloudflare, y aquí son el mismo Gmail del negocio (los 4 contactos del dominio son el responsable legal con ese Gmail). Por eso no llegó ningún correo. **Si algún día se cambia el correo del registrante** (o el nombre), sí llegará uno de `@emailverification.info` (no de cloudflare.com; su enlace va a emailverification.info) y habrá 15 días para darle clic; si no, Cloudflare pone el dominio en espera, cambia los nameservers por una página de estacionamiento y la página deja de abrir. Si eso pasa, pedir el reenvío en Support → caso de Registrar.
+- [x] ~~Ejecutar en Supabase la versión nueva de `supabase/propiedades.sql` y después `supabase/catalogo-inicial.sql` (guía, punto 7.1).~~ Lo hizo el usuario el 2026-12-03 desde otra Mac (se le mandaron los archivos; son idénticos a los de GitHub). Verificado solo leyendo: las columnas nuevas responden 200 (antes 400) y hay 48 públicas (11 publicadas, 35 vendidas, 2 rentadas), todas con foto `sitio/…`. En el servidor de prueba con el Supabase real: 49 tarjetas (48 del panel + el Luviano), 12 disponibles y 37 vendidas, 11 marcadores en el mapa, 0 errores de consola y 0 fotos rotas. Ya no sale el 400.
+- [x] ~~**Site URL** de Supabase = `https://inmobiliariademetrius.com`~~ (2026-11-08, captura del usuario). - [x] GA4 listo (ver abajo). Nota: el 2026-11-08 el usuario primero mandó un código de **Google Tag Manager** (`GTM-W5LBNN49`): **no se usa**. La página carga GA4 directo (`gtag/js`, solo con consentimiento); `gtm.js` no está permitido en la CSP y GTM permitiría meter scripts desde fuera. Se le pidió el ID de medición de GA4 (analytics.google.com → Administrar → Flujos de datos). **Search Console** quedó listo el 2026-12-03 (ver «Del 2026-12-03 (Google)»).
 - [ ] Activar el panel del equipo (`supabase/GUIA-PANEL.md`):
   - ~~ejecutar `supabase/propiedades.sql`~~ (hecho el 2026-11-05);
   - ~~apagar "Allow new users to sign up"~~ (el usuario confirmó el 2026-11-08 que quedó apagado);
   - ~~crear su cuenta y hacerla admin~~ (2026-11-05: hay 2 administradores activos, Gerardo Yair Ocaña y Gustavo Álvarez; sus correos no se anotan aquí porque el repositorio es público);
   - dar de alta a los asesores cuando el usuario los tenga.
-  El panel se usa hasta que la página esté publicada.
+  Desde el 2026-12-03 la página está publicada y el panel ya se puede usar.
 - [ ] Activar **Documentos** (`supabase/GUIA-PANEL.md`, punto 8): ejecutar `supabase/documentos.sql` en el Supabase real y revisar que TOTP esté prendido.
 - [ ] (2026-11-08: por ahora NO pasan al plan Pro) Decidir si pasan al **plan Pro** de Supabase ($25 USD/mes) para archivos de 150 MB. Hoy, con el plan gratis, el máximo es 50 MB por archivo y 1 GB en total. Al pagar: punto 8.4 de la guía (sin cambios de código).
 - [ ] (Recomendado) Que un abogado revise lo que se agregó al Aviso de Privacidad el 2026-11-07.
-- [x] ~~Crear la propiedad de Google Analytics 4 y dar el ID~~: `G-HENM9J0QYE` (2026-11-08), en `js/config.js`. Solo carga si la persona acepta las cookies; GA mostrará «recogida de datos no activada» hasta que la página esté publicada. El servidor de prueba usa `G-PRUEBA1234` para no ensuciar las estadísticas.
+- [x] ~~Crear la propiedad de Google Analytics 4 y dar el ID~~: `G-HENM9J0QYE` (2026-11-08), en `js/config.js`. Solo carga si la persona acepta las cookies; el 2026-12-03, ya publicada la página, GA mostró usuarios en tiempo real (el aviso «Todavía no se han recibido datos» tarda uno o dos días en quitarse). El servidor de prueba usa `G-PRUEBA1234` para no ensuciar las estadísticas.
 - [x] ~~Decidir si Yéucate y la ficha cargan Analytics~~: sí (2026-11-08), con su aviso de cookies.
 - [ ] Dar la dirección completa de la oficina. (El horario ya está: 24 horas, los 7 días, 2026-11-08.) Desde el 2026-11-19 va en `DOMICILIO_OFICINA` de `js/config.js` (ver §5d).
 - [x] ~~Aclarar el correo~~: el 2026-11-08 el usuario eligió `inmobiliariademetrius@gmail.com` (el de su ficha).

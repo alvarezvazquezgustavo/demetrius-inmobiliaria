@@ -2,6 +2,8 @@
 --  Demetrius Grupo Inmobiliario — Reseñas de la comunidad
 --  Ejecuta TODO este archivo una sola vez en:
 --  Supabase → SQL Editor → New query → pegar → Run
+--  Si lo vuelves a ejecutar, ejecuta después supabase/resenas-panel.sql
+--  (los permisos para moderar reseñas desde el panel del equipo).
 -- =========================================================
 
 -- 1) Tabla

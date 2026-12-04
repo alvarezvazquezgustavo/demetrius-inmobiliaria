@@ -1,6 +1,6 @@
 # Panel del equipo — Guía paso a paso (Supabase)
 
-Esta guía es para activar el **panel interno** donde tu equipo carga propiedades y tú las validas, y el apartado privado de **Documentos** (punto 8).
+Esta guía es para activar el **panel interno** donde tu equipo carga propiedades y tú las validas, el apartado privado de **Documentos** (punto 8) y la sección de **Reseñas** (punto 9).
 No necesitas saber programar: solo copiar, pegar y dar clic.
 
 Tiempo estimado: 15 minutos. Costo: $0 (plan gratuito de Supabase).
@@ -164,6 +164,7 @@ Evita borrar su usuario en Supabase.
   - **Volver a publicar**.
   - **Despublicar**: deja de verse y regresa a borrador.
 - **Cargar propiedad**: lo que carga el administrador se publica directo con **Guardar y publicar**.
+- **Reseñas**: publica, responde o quita las reseñas que deja la gente en la página (punto 9).
 
 ### 7.1 Pasar al panel las propiedades que ya estaban en la página (una sola vez)
 
@@ -258,7 +259,40 @@ El panel muestra arriba de la lista cuánto espacio se ha usado. Si un escaneo p
 
 > En el plan Pro, el «Spend Cap» (tope de gasto) viene prendido: si se llenan los 100 GB no se cobra de más, pero Supabase puede limitar el servicio hasta que liberes espacio o apagues el tope. Además, el panel no deja subir un archivo si ya no cabe.
 
-## 9. Problemas comunes
+## 9. Reseñas de la página
+
+Las reseñas que la gente deja en la sección «Reseñas» de la página llegan al panel. No se ven en la página hasta que un **administrador** las publica. Los asesores no ven esta sección.
+
+### 9.1 Activarlo (una sola vez)
+
+1. En Supabase abre **SQL Editor** → **New query**.
+2. Copia **todo** el contenido de `supabase/resenas-panel.sql`, pégalo y da clic en **Run**.
+3. Debe aparecer **«Success. No rows returned»**.
+
+Mientras no hagas este paso, la sección **Reseñas** del panel muestra un aviso amarillo y solo deja ver las reseñas que ya están publicadas.
+
+> Si algún día vuelves a ejecutar `supabase/resenas.sql`, ejecuta después otra vez `supabase/resenas-panel.sql`.
+
+### 9.2 Uso diario
+
+En el menú del panel, junto a **Reseñas**, un número dorado indica cuántas hay por revisar.
+
+- **Por revisar**: las nuevas. Para cada una puedes:
+  - **Publicar**: aparece en la página de inmediato.
+  - **Responder**: tu respuesta se ve debajo de la reseña como «Respuesta de Demetrius». Si la reseña todavía no está publicada, la respuesta se verá cuando la publiques.
+  - **Borrar**: se borra para siempre. Úsalo para spam, pruebas o cuando su autor pida retirarla.
+- **Publicadas**: las que ya se ven en la página. Además de responder, puedes **Quitar de la página**: regresa a «Por revisar» sin borrarse.
+- Para **quitar una respuesta**, da clic en **Editar respuesta**, borra todo el texto y guarda.
+
+Lo que prometen los Términos y Condiciones:
+
+- Publicar también las opiniones negativas, si son reales y respetuosas.
+- No cambiar el texto de nadie. El panel no deja editar el texto, el nombre ni la calificación: solo publicar, responder, quitar de la página o borrar.
+- Retirar una reseña cuando su autor lo pida.
+
+Supabase no avisa por correo cuando llega una reseña nueva: revisa el número junto a **Reseñas** cada vez que entres al panel.
+
+## 10. Problemas comunes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -274,6 +308,7 @@ El panel muestra arriba de la lista cuánto espacio se ha usado. Si un escaneo p
 | «El archivo pesa más de 50 MB…» | Vuelve a escanearlo a 200 dpi en escala de grises, o pasen al plan Pro (punto 8.4). |
 | «Ya no hay espacio suficiente…» | Archiva o borra lo que ya no sirva, o pasen al plan Pro (punto 8.4). |
 | «Cerramos tu sesión porque pasaron 30 minutos sin actividad» | Es normal: vuelve a entrar. |
+| «Falta un paso en Supabase para usar esta sección…» (en **Reseñas**) | Ejecuta `supabase/resenas-panel.sql` (punto 9.1). |
 
 **Un asesor olvidó su contraseña.** Asígnale una temporal:
 

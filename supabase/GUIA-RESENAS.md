@@ -55,6 +55,10 @@ Guarda el archivo y súbelo a GitHub. La llave publicable **sí puede estar en e
 
 ## 5. Moderar reseñas (tu rutina)
 
+Lo más cómodo es hacerlo desde el **panel del equipo** (`https://inmobiliariademetrius.com/panel/`, sección **Reseñas**, solo para administradores). Para activarlo, ejecuta una vez `supabase/resenas-panel.sql` (ver `supabase/GUIA-PANEL.md`, punto 9).
+
+También se puede desde Supabase:
+
 1. En Supabase abre **Table Editor** → tabla **resenas**.
 2. Las reseñas nuevas aparecen con `aprobada = false` y todavía no se ven en la página.
 3. Para **publicar** una reseña, da doble clic en la celda `aprobada`, cámbiala a `true` y guarda. Aparecerá en la página al recargar.

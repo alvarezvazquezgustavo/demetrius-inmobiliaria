@@ -81,7 +81,8 @@
     propiedades_municipio: 'Elige un municipio de la lista.',
     propiedades_estado: 'Ese cambio de estado no es válido.',
     perfiles_nombre_largo: 'El nombre puede tener máximo 80 caracteres.',
-    perfiles_rol: 'El rol debe ser asesor o administrador.'
+    perfiles_rol: 'El rol debe ser asesor o administrador.',
+    resenas_respuesta_largo: 'La respuesta puede tener máximo 1,000 caracteres.'
   };
 
   function mensajeError(err) {

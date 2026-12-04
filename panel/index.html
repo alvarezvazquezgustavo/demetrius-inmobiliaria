@@ -34,6 +34,7 @@
     <a href="#validacion" data-vista="validacion" data-solo-admin hidden>Validación <span class="pn-contador" id="pnContador" hidden></span></a>
     <a href="#todas" data-vista="todas" data-solo-admin hidden>Todas</a>
     <a href="#equipo" data-vista="equipo" data-solo-admin hidden>Equipo</a>
+    <a href="#resenas" data-vista="resenas" data-solo-admin hidden>Reseñas <span class="pn-contador" id="pnContadorResenas" hidden></span></a>
     <a href="../index.html">Ver la página</a>
   </nav>
   <div class="pn-usuario" id="pnUsuario" hidden>
@@ -333,6 +334,28 @@
       </div>
     </div>
     <div class="pn-equipo" id="listaEquipo" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ RESEÑAS (admin) ============ -->
+  <section class="pn-vista" id="vista-resenas" hidden aria-labelledby="resenasTitulo">
+    <div class="pn-vista-head">
+      <div>
+        <h1 id="resenasTitulo">Reseñas</h1>
+        <p>Las reseñas que deja la gente en la página llegan aquí y no se ven hasta que las <b>publicas</b>. Como dicen los Términos y Condiciones, se publican las positivas y las negativas si son reales y respetuosas, y su texto no se cambia: solo puedes publicarlas, responderlas o quitarlas.</p>
+      </div>
+      <a class="pn-btn pn-btn-borde" href="../index.html#testimonios" target="_blank" rel="noopener noreferrer">Ver en la página</a>
+    </div>
+    <p class="pn-aviso" id="avisoResenasSql" hidden>Falta un paso en Supabase para usar esta sección: ejecutar el archivo <b>supabase/resenas-panel.sql</b> (guía del panel, punto 9). Mientras tanto aquí solo se ven las reseñas que ya están publicadas, y no se pueden cambiar.</p>
+    <div class="pn-filtros" id="filtrosResenas" role="group" aria-label="Filtrar reseñas">
+      <button type="button" class="chip active" data-filtro="revisar" aria-pressed="true">Por revisar <span class="pn-chip-n" data-n="revisar">0</span></button>
+      <button type="button" class="chip" data-filtro="publicadas" aria-pressed="false">Publicadas <span class="pn-chip-n" data-n="publicadas">0</span></button>
+      <button type="button" class="chip" data-filtro="" aria-pressed="false">Todas <span class="pn-chip-n" data-n="todas">0</span></button>
+    </div>
+    <div class="pn-lista" id="listaResenas" aria-live="polite"></div>
+    <div class="pn-vacio" id="vacioResenas" hidden>
+      <h2 id="vacioResenasTitulo">No hay reseñas por revisar</h2>
+      <p>Cuando alguien deje una reseña en la página, aparecerá aquí.</p>
+    </div>
   </section>
 
   <!-- ============ VERIFICACIÓN EN DOS PASOS (antes de Documentos y Bitácora) ============ -->
