@@ -77,6 +77,8 @@ Fotos del catálogo de WhatsApp (2026-11-04), 31 propiedades nuevas:
 - Se convirtieron a JPEG con PSNR ≥ 40.5 dB: pasaron de 40.8 MB a unos 8 MB en total.
 - Fichas del catálogo que ya estaban en la web y no se duplicaron: 1 (Terraza Constitución), 2 (Mirador del Bosque, vendida), 3 (es la "Parques Vallarta" de la web), 4 (Balanty), 7 y 9 (Casa Fuerte, vendidas), 12 (Bugambilias esquina, vendida) y 29 (es el terreno de Jocotepec). La ficha 21 es un duplicado de la 19.
 
+Fotos del carrusel de las fichas (2026-12-04), 117 de las 11 propiedades disponibles: nombre original de Drive (`.JPG` → `.jpg`, `2.png` → `2.jpg`); los dos cuadros de video son `final-asador.jpg` y `Cocina-puntonorte.jpg`. Detalles, fotos difuminadas y fotos con IA que no se usaron: §7e.
+
 ### Fotos nuevas: el nombre se conserva "tal cual"
 
 Una foto nueva usa **el mismo nombre que tiene en Descargas**. Solo se permiten estas correcciones mínimas:
@@ -470,6 +472,41 @@ El usuario preguntó cómo aceptar reseñas y pidió («Si») una sección en el
   - 0 errores de consola, salvo el 403 a propósito de la prueba sin SQL.
   - **SQL probado en PGlite** (0.5.16, instalado en el scratchpad con permiso del usuario; caché de npm propia en el scratchpad porque `~/.npm` tiene archivos de root): 45 casos, dos corridas, todos bien, con los `resenas.sql` y `propiedades.sql` reales. Cubre: antes del SQL el admin recibe 42501 (lo que activa el aviso); el archivo se ejecuta dos veces sin error; público, asesor, admin desactivado y sesión sin usuario siguen viendo solo las publicadas y no publican, responden ni borran; el admin ve todas, publica, responde (con fecha), quita la respuesta, quita de la página y borra; 1,001 caracteres → 23514 y 1,000 entra; nadie cambia texto, nombre, calificación ni fechas (42501); una reseña vieja con respuesta `''` se puede publicar; el resumen público solo cuenta las publicadas; si se vuelve a ejecutar `resenas.sql` el admin pierde el permiso y lo recupera al ejecutar otra vez `resenas-panel.sql`. Con una copia del SQL a propósito mal hecha (todas las columnas y `using (true)`) fallaron 21 casos: la prueba sí detecta errores. La prueba (`scripts/prueba-resenas.mjs`) vive en el scratchpad y se vuelve a escribir si hace falta.
 
+## 7e. Carrusel de fotos en la ficha (2026-12-04)
+
+El usuario pidió buscar en su Google Drive las fotos y videos de cada propiedad **disponible** y ponerlas en la ficha («Ver ficha →», `propiedad.html`) en un carrusel como el de Inmuebles24, «con una flecha pequeña de cada lado» para que se note que se puede deslizar.
+
+- **Carrusel** (`propiedad.html`, `js/propiedad.js`, `css/propiedad.css`):
+  - Pista `#galeriaPista` con CSS scroll-snap: se desliza con el dedo o el trackpad y se detiene foto por foto.
+  - Flechas `#galeriaPrev` / `#galeriaNext` de 34 px (32 px en ≤980 px), a 10 px de la orilla, con área táctil invisible de 46 px. Dan la vuelta (de la última a la primera y al revés).
+  - Contador «n / total» abajo a la derecha, miniaturas (se ocultan en ≤640 px) y el visor de pantalla completa de siempre (clic en la foto), sincronizados.
+  - Teclado ← → cuando el foco está en la galería o el visor está abierto.
+  - Con una sola foto no hay flechas ni miniaturas; sin fotos sale «Fotos disponibles por WhatsApp».
+  - Las fotos verticales (alto > 1.1 × ancho) se ven completas sobre el fondo oscuro (clase `es-vertical`); las demás llenan el recuadro.
+  - Solo se descargan la foto a la vista y sus vecinas (`loading="lazy"`); al cambiar el ancho (girar el celular) se queda en la misma foto.
+- **Fotos:** 117 nuevas en la raíz, de 6 a 17 por propiedad, siempre después de la portada de siempre. Fuente: Drive `Mi unidad/Propiedades/`. Ojo: 10 de las 11 disponibles están en `Propiedades concluidas/` aunque siguen a la venta; no se movió nada en Drive.
+  - Nombre original (ver §3). Los dos cuadros de video: `final-asador.jpg` (Terraza, del video `final`; el asador solo tenía fotos editadas con IA) y `Cocina-puntonorte.jpg` (Punto Norte, de `Cocina.mp4`; no había foto de la cocina).
+  - Reducidas a 1280 px de lado mayor (la foto se ve a ~670 px de ancho), con la calidad JPEG más baja que da PSNR ≥ 40.5 dB y **sin metadatos** (sin GPS ni C2PA). 46 MB en total; la más pesada, 1.1 MB. Muchas son cuadradas porque se tomaron en modo 1:1.
+  - **No se usaron fotos editadas con IA**: las que traen la marca «Contenido generado por IA» de Samsung o el manifiesto C2PA «TrainedAlgorithmicMedia» (riesgo de publicidad engañosa, art. 32 LFPC). Quedaron fuera, entre otras: en Zoi, el medio baño, la sala y una fachada; en la Terraza, 4 (con el asador y la fachada); en Almendros, la fachada (la portada de siempre se queda); y varias de las dos casas de Bugambilias de $12 M.
+  - **Difuminado por privacidad:** la placa de un auto (`DJI_0168.jpg`, Terraza); en el refrigerador del Zoi (`20261022_095505.jpg`), dos fotos de pareja, dos fotos pequeñas con personas y los recibos de SIAPA; los retratos familiares de Lomas Independencia (`FB_IMG_1784816208109.jpg`, `FB_IMG_1784816210853.jpg`) y de la casa de Bugambilias de la portada `casabugamorada.jpeg` (`DJI_20260627_105023_348.jpg`, `DJI_20260627_105526_367.jpg`, `DJI_20260627_105246_356.jpg`, `DJI_20260627_110914_420.jpg`). En la bodega no se lee ninguna placa.
+  - El Edificio Luviano no tiene ficha (no está en el panel), así que no lleva carrusel.
+  - Las tarjetas del inicio siguen con la portada sola. Las fotos nuevas **no** se agregaron a `sitemap.xml`, al JSON-LD ni a los `llms`.
+- **Base de datos:** `supabase/fotos-fichas.sql` pone el arreglo `fotos` de las 11 (`sitio/<archivo>`, portada primero; máximo 17, el límite es 20).
+  - Solo cambia las que siguen con su portada sola: si alguien ya cambió las fotos en el panel, no las toca. No borra nada y se puede ejecutar dos veces. Al final muestra cuántas fotos quedó teniendo cada una.
+  - Probado en PGlite con los `propiedades.sql` y `catalogo-inicial.sql` reales: 49 casos bien (antes solo la portada; corre sin error; respeta una propiedad cambiada a mano; segunda corrida igual; no cambia estado, fecha de publicación, título, precio ni las otras 37; el público ve las fotos nuevas). Con una copia a propósito sin la protección fallan 4: la prueba sí detecta errores. La prueba (`scripts/prueba-fotos.mjs`) vive en el scratchpad.
+  - **Orden:** primero se suben las fotos a GitHub (Cloudflare las publica en ~1 minuto) y **después** se ejecuta el SQL. Al revés, las fichas mostrarían fotos rotas mientras tanto.
+  - Desde el panel se pueden quitar o reordenar como cualquier foto `sitio/…` (solo el admin; nunca se borran del sitio).
+- **Probado** con `scripts/servidor-ficha.py` del scratchpad (configuración `demetrius-ficha-prueba` de `.claude/launch.json`, puerto 8795). Sirve el sitio con la CSP real y responde `/rest/v1/propiedades` con una copia de solo lectura de las 11 publicadas con sus fotos nuevas, sin tocar Supabase. Hay que abrirlo con `http://127.0.0.1:8795/propiedad.html?id=…` (no `localhost`: la CSP solo deja consultar al mismo origen). Resultados:
+  - 1440, 1024, 375 y 360 px, sin desbordamiento;
+  - flechas, vuelta, miniaturas, teclado, deslizar, visor (abre en la foto tocada y al cerrar se queda ahí), 3 clics rápidos seguidos y fotos verticales;
+  - las 128 fotos (117 + 11 portadas) responden 200 como JPEG;
+  - 0 errores de consola.
+  - Falta verlo en un iPhone real.
+- **Enlace para que el usuario lo viera antes de subirlo** (2026-12-04): configuración `demetrius-enlace-ficha` (puerto 8794), que corre `scripts/iniciar-enlace-ficha.sh` y `scripts/servidor-enlace-ficha.py` del scratchpad. Es una copia de `~/Herramientas-Demetrius/servidor-enlace.py` (el original no se tocó) con los mismos candados (`noindex`, archivos internos bloqueados, sin Analytics) más:
+  - responde `/rest/v1/propiedades` con una copia de solo lectura de las 48 públicas y las fotos nuevas;
+  - lo demás de `/rest/` da `[]`; `/panel/`, `/auth/` y cualquier escritura están bloqueados.
+- Las fotos se prepararon con `fotos/preparar.py` del scratchpad (lista de fotos, zonas a difuminar en coordenadas de la foto de 1280 px con `@1280:`, reducción y calidad); se puede volver a correr solo para algunas fotos pasando sus nombres.
+
 ## 8. SEO, GEO e IA
 
 - El JSON-LD `@graph` en `index.html` incluye:
@@ -519,6 +556,7 @@ El usuario preguntó cómo aceptar reseñas y pidió («Si») una sección en el
 | `4894760` | Analytics en subpáginas, moneda e idioma, calculadoras, valuación, asesores, comparador, botón de llamada y ajustes legales de la NOM-247 (2026-11-22) |
 | `b8ba200` | Menú en celular de las subpáginas, áreas táctiles, `aria-hidden` en íconos, `DESIGN.md` y notas (2026-11-30) |
 | `374f6ef` | Archivos para publicar en Cloudflare Workers (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`) y §5f (2026-12-02; Cloudflare lo publicó el 2026-12-03) |
+| `af18778` | Sección Reseñas en el panel (`resenas-panel.sql`, probado en PGlite), corte del menú del panel a 1800 px, guías y notas (2026-12-03; sin la imagen nueva para compartir) |
 
 ## 10. Cómo se prueba
 
@@ -542,6 +580,7 @@ El usuario preguntó cómo aceptar reseñas y pidió («Si») una sección en el
   - Hay que usar el nombre `.local` y no la IP, porque `js/inicio.js` manda a HTTPS cualquier dirección que no sea local.
   - El servidor de prueba del Wi-Fi tiene que quitar `upgrade-insecure-requests`, tanto de la etiqueta `<meta>` de las páginas como de la cabecera CSP, **solo al servir**. Si no, Safari pide el CSS, las fotos y los scripts por HTTPS y la página sale sin estilos (pasó el 2026-11-04). Los archivos del sitio conservan esa regla, porque en producción sí se necesita. El aviso de COOP que aparece en la consola al usar HTTP en `.local` es normal.
   - Al terminar se apaga el servidor.
+- **Ficha con fotos sin tocar Supabase:** configuración `demetrius-ficha-prueba` (puerto 8795, `scripts/servidor-ficha.py` del scratchpad; abrir con `127.0.0.1`, no `localhost`). Ver §7e.
 - El SQL se prueba en PGlite antes de dárselo al usuario. Se simulan `auth.users`, `auth.uid()`, los roles `anon` y `authenticated` y `storage.objects` con `storage.foldername()`, y se ejecuta dos veces para comprobar que es idempotente.
 - **Panel y catálogo con Supabase simulado.** No se prueba contra el Supabase real, porque ahí no hay cuentas de prueba y no se mandan cambios.
   - Un servidor local en memoria imita auth, REST (PostgREST) y Storage.
@@ -600,9 +639,16 @@ Del 2026-12-03 (Google):
 Del 2026-12-03 (reseñas en el panel, ver §7d):
 
 - [x] ~~Probar `supabase/resenas-panel.sql` en PGlite antes de que el usuario lo ejecute.~~ Hecho el 2026-12-03 con permiso del usuario («Sí, instálalo»): 45 de 45 casos, dos corridas (ver §7d).
-- [ ] Ejecutar `supabase/resenas-panel.sql` en el Supabase real (guía del panel, punto 9.1).
+- [x] ~~Ejecutar `supabase/resenas-panel.sql` en el Supabase real (guía del panel, punto 9.1).~~ El usuario lo ejecutó el 2026-12-03 («ya quedó»). Revisado solo leyendo, sin sesión: el público sigue viendo solo las publicadas (hoy ninguna: `[]`, resumen 0) y `perfiles` sigue negado (401). El usuario confirmó en el panel publicado que en Reseñas ya no sale el aviso amarillo (o sea, el admin ya tiene los permisos).
 - [x] ~~Dar permiso para subir los cambios a GitHub.~~ El usuario dijo «Sí, súbela» (sin la imagen para compartir) y se subieron el 2026-12-03. Se dejaron fuera a propósito `index.html`, `og-preview.jpg` y `sitemap.xml`.
 - [ ] Volver a generar `supabase/GUIA-PANEL.pdf` con el punto 9 (hace falta Chrome sin interfaz fuera del sandbox).
+
+Del 2026-12-04 (carrusel de las fichas, ver §7e):
+
+- [x] ~~Dar permiso para subir a GitHub el carrusel.~~ El usuario lo vio en el enlace temporal y dijo «Sí, súbelo» (2026-12-04). Se subieron `propiedad.html`, `js/propiedad.js`, `css/propiedad.css`, `supabase/fotos-fichas.sql`, las 117 fotos y `CLAUDE.md`; se dejó fuera a propósito la imagen para compartir (`og-preview.jpg`, `index.html`, `sitemap.xml`).
+- [ ] **Después** de subirlo (y de que Cloudflare publique, ~1 minuto), ejecutar `supabase/fotos-fichas.sql` en Supabase → SQL Editor. Hasta entonces la ficha publicada sigue con una sola foto (sin flechas).
+- [ ] Ver el carrusel en un iPhone real.
+- El 2026-12-04 el usuario preguntó cómo editar «la sección» de Google. Se le explicó: el resultado de búsqueda (ícono, nombre del sitio, título y descripción) sale del código de la página y ya está puesto (`favicon.ico` 48×48, `icon-192.png`, `WebSite.name`, `<title>` y `meta description`); solo falta que Google lo muestre (días o semanas). El recuadro con mapa y horario es el Perfil de Empresa, que espera la verificación de Google (ver «Del 2026-12-03 (Google)»).
 
 Del 2026-12-03 (imagen para compartir):
 
@@ -654,6 +700,6 @@ De antes:
 - [ ] Dar la dirección completa de la oficina. (El horario ya está: 24 horas, los 7 días, 2026-11-08.) Desde el 2026-11-19 va en `DOMICILIO_OFICINA` de `js/config.js` (ver §5d).
 - [x] ~~Aclarar el correo~~: el 2026-11-08 el usuario eligió `inmobiliariademetrius@gmail.com` (el de su ficha).
 - [x] ~~Confirmar la autorización del desarrollador de Yéucate para publicar su plano, sus datos y las fotos de la obra.~~ El usuario confirmó el 2026-11-08 que ya tiene el permiso.
-- [ ] (Opcional) Borrar la reseña "Prueba de conexión" en Supabase. No es urgente: está sin aprobar, así que no aparece en la web.
+- [ ] (Opcional) Borrar la reseña "Prueba de conexión" en Supabase. No es urgente: está sin aprobar, así que no aparece en la web. Desde el 2026-12-03 se puede borrar desde el panel (Reseñas → Por revisar → Borrar).
 - [x] ~~(Opcional) Enviar capturas del catálogo de WhatsApp para compararlo con la web.~~ Llegó como carpeta `Catalogo_Demetrius_Inmobiliaria` y se agregaron 31 propiedades (2026-11-04).
 - [x] ~~Confirmar si alguna de las 31 propiedades nuevas ya se vendió.~~ El 2026-11-05 el usuario confirmó, con capturas del catálogo de WhatsApp (de Colomos Providencia a Paseos del Sol), que **todas** se vendieron. Se pasaron a vendidas, junto con el terreno de Jocotepec (la ficha "Terreno a la Venta, Ajijic" de 10,413 m² aparece en esas capturas). Terraza Constitución, Bosques/Parques Vallarta y Balanty no venían en las capturas y siguen disponibles.

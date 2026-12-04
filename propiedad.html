@@ -124,9 +124,11 @@
     <div class="ficha-galeria">
       <div class="galeria-principal" id="galeriaPrincipal">
         <span class="sello-vendida" id="fichaSello" hidden>Vendida</span>
-        <button type="button" class="galeria-foto" id="galeriaAbrir" aria-label="Ver la foto en pantalla completa">
-          <img id="galeriaImg" alt="">
-        </button>
+        <div class="galeria-pista" id="galeriaPista" tabindex="0" aria-roledescription="carrusel" aria-label="Fotos de la propiedad">
+          <button type="button" class="galeria-foto" aria-label="Ver la foto en pantalla completa">
+            <img alt="">
+          </button>
+        </div>
         <button type="button" class="galeria-flecha galeria-prev" id="galeriaPrev" aria-label="Foto anterior">‹</button>
         <button type="button" class="galeria-flecha galeria-next" id="galeriaNext" aria-label="Foto siguiente">›</button>
         <span class="galeria-contador" id="galeriaContador" aria-live="polite"></span>
