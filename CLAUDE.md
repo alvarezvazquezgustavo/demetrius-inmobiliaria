@@ -557,6 +557,7 @@ El usuario pidió buscar en su Google Drive las fotos y videos de cada propiedad
 | `b8ba200` | Menú en celular de las subpáginas, áreas táctiles, `aria-hidden` en íconos, `DESIGN.md` y notas (2026-11-30) |
 | `374f6ef` | Archivos para publicar en Cloudflare Workers (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`) y §5f (2026-12-02; Cloudflare lo publicó el 2026-12-03) |
 | `af18778` | Sección Reseñas en el panel (`resenas-panel.sql`, probado en PGlite), corte del menú del panel a 1800 px, guías y notas (2026-12-03; sin la imagen nueva para compartir) |
+| `163318c` | Carrusel de fotos en la ficha, 117 fotos de Drive de las 11 disponibles y `supabase/fotos-fichas.sql` (2026-12-04; sin la imagen nueva para compartir). Cloudflare lo publicó en ~30 s; las 128 fotos responden en el sitio. Esta fila quedó solo en la carpeta local |
 
 ## 10. Cómo se prueba
 
@@ -646,7 +647,9 @@ Del 2026-12-03 (reseñas en el panel, ver §7d):
 Del 2026-12-04 (carrusel de las fichas, ver §7e):
 
 - [x] ~~Dar permiso para subir a GitHub el carrusel.~~ El usuario lo vio en el enlace temporal y dijo «Sí, súbelo» (2026-12-04). Se subieron `propiedad.html`, `js/propiedad.js`, `css/propiedad.css`, `supabase/fotos-fichas.sql`, las 117 fotos y `CLAUDE.md`; se dejó fuera a propósito la imagen para compartir (`og-preview.jpg`, `index.html`, `sitemap.xml`).
-- [ ] **Después** de subirlo (y de que Cloudflare publique, ~1 minuto), ejecutar `supabase/fotos-fichas.sql` en Supabase → SQL Editor. Hasta entonces la ficha publicada sigue con una sola foto (sin flechas).
+- [x] ~~Ejecutar `supabase/fotos-fichas.sql` en Supabase → SQL Editor.~~ El usuario lo ejecutó el 2026-12-04 («Ya lo ejecuté»). Revisado solo leyendo: las 11 tienen sus fotos nuevas en el orden del SQL, las otras 37 no cambiaron y los estados son los mismos. En el sitio real la ficha de Parques Vallarta muestra 17 fotos con flechas, miniaturas y vuelta, sin errores.
+- **Error en Safari tras publicar (2026-12-04):** el usuario vio «No pudimos cargar la propiedad» en Safari (ficha de Lomas) y en su celular Android (ficha del Zoi), en todas las fichas. Causa: caché (en el iPhone simulado, sin caché, la ficha cargaba bien). `_headers` guarda `js/*` y `css/*` un día (más 7 de `stale-while-revalidate`), así que un navegador que ya había abierto una ficha juntó el `propiedad.html` nuevo con el `propiedad.js` viejo. El viejo busca `#galeriaImg` y `#galeriaAbrir`, que ya no existen, truena dentro de `pintar()` y el `catch` muestra ese aviso (por eso sí salían la zona y el precio). Corrección: `propiedad.html` pide `css/propiedad.css?v=2` y `js/propiedad.js?v=2`. **Regla: cada vez que cambie `propiedad.js` o `propiedad.css` de forma que el HTML y el código deban ir juntos, subir el número (`?v=3`…)**. Lo mismo aplica a cualquier otro `js/`/`css/` de las demás páginas.
+- Foto `20261022_095734.jpg` (comedor del Zoi): se recortó la orilla derecha (de 1280 a 1192 px de ancho, desde el original de Drive) porque se veían las piernas, un brazo y el celular de una persona sentada en la escalera (sin cara). Mismo nombre; el SQL no cambia.
 - [ ] Ver el carrusel en un iPhone real.
 - El 2026-12-04 el usuario preguntó cómo editar «la sección» de Google. Se le explicó: el resultado de búsqueda (ícono, nombre del sitio, título y descripción) sale del código de la página y ya está puesto (`favicon.ico` 48×48, `icon-192.png`, `WebSite.name`, `<title>` y `meta description`); solo falta que Google lo muestre (días o semanas). El recuadro con mapa y horario es el Perfil de Empresa, que espera la verificación de Google (ver «Del 2026-12-03 (Google)»).
 
