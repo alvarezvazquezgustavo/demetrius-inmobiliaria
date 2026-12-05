@@ -14,7 +14,7 @@
     WHATSAPP_NUMBER: "5213351070944",
     PHONE_E164: "+523351070944",
     PHONE_DISPLAY: "(33) 5107-0944",
-    CONTACT_EMAIL: "inmobiliariademetrius@gmail.com",
+    CONTACT_EMAIL: "contacto@inmobiliariademetrius.com",
     GA_MEASUREMENT_ID: GA_MEASUREMENT_ID,
     COOKIE_CONSENT_KEY: "demetrius_cookie_consent",
     MAP_TILES_URL: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1111,7 +1111,6 @@
     { id: "6a8bb67b-90eb-5178-91ad-fc782c728576", lat: 20.717159221118813, lng: -103.3255021, zona: "Lomas Independencia · Guadalajara, Jalisco", titulo: "Departamento En Venta", precio: "$2,990,000.00 M.N." },   // (listo)}
     { id: "60190f0d-b192-5e48-9db5-a4256cffde62", lat: 20.618699824026095, lng: -103.46896374241076, zona: "Ciudad Bugambilias 2da secc. · Zapopan, Jalisco", titulo: "Terraza En Venta", precio: "$10,500,000.00 M.N." },  // (listo)}
     { id: "d55094dd-23c3-551c-95d3-609300e8624f", lat: 20.722392121213318, lng: -103.4764693423289, zona: "Parques Vallarta · Zapopan", titulo: "Casa En Venta", precio: "$9,900,000.00 M.N." },     // (listo)
-    { id: "60d2f40c-208e-5119-9c2e-16380f72d777", lat: 20.717072912690632, lng: -103.32776600006594, zona: "Col. Lomas De Independencia · Guadalajara", titulo: "Casa En Venta", precio: "$4,750,000.00 M.N." }, // (listo)}
     { id: "58a9d805-edb7-55df-b370-299fac90006a", lat: 20.728365480919404, lng: -103.37751172883554, zona: "Col. Constitucion · Zapopan", titulo: "Casa En Venta", precio: "$2,800,000.00 M.N." },       // (listo)}
     { id: "331740e9-b451-531e-ba38-50b1a1412de1", lat: 20.59056053032381, lng: -103.43716371664033, zona: "La Tijera · Zapopan", titulo: "Departamento En Venta", precio: "$3,300,000.00 M.N." },     // (listo)}
     { id: "6e125a49-1da8-57fc-ba0b-f466acff0836", lat: 20.766653331806882, lng: -103.39456730008078, zona: "Los Almendros · Zapopan", titulo: "Casa En Venta", precio: "$6,980,000.00 M.N." },  // (listo)}

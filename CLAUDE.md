@@ -14,7 +14,7 @@ Este archivo reúne las decisiones tomadas y las convenciones que hay que respet
 | Marca | Demetrius Grupo Inmobiliario (también Inmobiliaria Demetrius) |
 | Responsable legal | Gerardo Yair Ocaña Vázquez |
 | Teléfono / WhatsApp | +52 33 5107 0944 · `https://wa.me/5213351070944` |
-| Correo | `inmobiliariademetrius@gmail.com`. Antes la página decía `inmobiliriademetrius@gmail.com` (sin la "a"); el 2026-11-08 el usuario pidió usar el de su ficha de negocio y se cambió en todo el sitio (8 archivos) |
+| Correo | `contacto@inmobiliariademetrius.com` (buzón de Zoho Mail). Lo pidió el usuario el 2026-12-04 («si cambialo») y se cambió en todo el sitio: 25 apariciones en 8 archivos (`index.html`, `propiedad.html`, `yeucate.html`, `404.html`, `js/principal.js`, `llms.txt`, `llms-full.txt` y el marcador de `.env.example`); la «Última actualización» de Términos y Aviso de Privacidad pasó al 4 de diciembre de 2026. Antes fue `inmobiliariademetrius@gmail.com` (2026-11-08 a 2026-12-04) y, antes, `inmobiliriademetrius@gmail.com` (sin la "a"). El Gmail se queda para las cuentas (Cloudflare, Google, Supabase, recuperación) |
 | Horario | Abierto las 24 horas, los 7 días (confirmado el 2026-11-08). Está en el JSON-LD (`openingHoursSpecification`), en el pie de las tres páginas y en `llms.txt`/`llms-full.txt` |
 | Dominio | `https://inmobiliariademetrius.com`. **Comprado el 2026-12-03** en Cloudflare Registrar: $11.17 USD al año, un solo pago anual, sin mensualidades. Vence el 2027-12-03, con renovación automática prendida. **La página está publicada ahí desde el 2026-12-03** (Cloudflare Workers, §5f) |
 | Redes | Facebook `share/1Hd4mDmCfW`, Instagram `@residencial_demetrius`, TikTok `@demetrius.inmobiliaria` |
@@ -122,7 +122,7 @@ Sigue el estándar llmstxt.org. **Este orden se respeta:**
    - Una frase introductoria.
    - Una línea por propiedad vendida, **sin precio**: `- Nombre — Municipio — detalles.`
    - Cierra con `¿Buscas algo similar? Escríbenos por WhatsApp: https://wa.me/5213351070944`.
-   - Hoy contiene: Residencia Solares, Casa Fuerte (pre-venta), Bugambilias 2da Sección (esquina), Residencial Casa Fuerte, Mirador del Bosque, el terreno de Jocotepec y las 31 propiedades del catálogo de WhatsApp (2026-11-05). Las dos de solo renta llevan "(rentada)".
+   - Hoy contiene: la casa de Lomas de Independencia (vendida el 2026-12-04, va primero), Residencia Solares, Casa Fuerte (pre-venta), Bugambilias 2da Sección (esquina), Residencial Casa Fuerte, Mirador del Bosque, el terreno de Jocotepec y las 31 propiedades del catálogo de WhatsApp (2026-11-05). Las dos de solo renta llevan "(rentada)".
 7. `## Preguntas frecuentes`: enlaces a `#preguntas-frecuentes` y `#testimonios`.
 8. `## Contacto y ubicación`
 9. `## Información legal`: Términos (NOM-247-SE-2021) y Aviso de Privacidad (LFPDPPP).
@@ -190,7 +190,7 @@ Es la versión extendida:
 - Ajustes de datos: Torre Balanty tenía municipios «zapopan tlajomulco» → quedó `zapopan`; Colomos Providencia decía venta y renta sin renta mensual → quedó `venta`; los m² sueltos de casas se guardaron como construcción (los de terrenos, como terreno); los datos que no son m², recámaras, baños o estacionamientos quedaron como amenidades. El marcador de «Bugambilias $12 M» se asignó a la de `CASA BUGA GRANDE.jpeg` (había dos casas de $12 M; conviene que el usuario lo confirme).
 - `llms.txt`, `llms-full.txt`, el JSON-LD y `sitemap.xml` **no** se actualizan solos con lo que se cambie en el panel.
 
-Hoy son 49 tarjetas escritas a mano: 12 disponibles y 37 vendidas (35 "Vendida" y 2 "Rentada"). El JSON-LD (`OfferCatalog`) tiene `numberOfItems: 51`: Yéucate, el Luviano (que cuenta como dos ofertas, venta y renta), Zoi, `#propiedad-1` a `#propiedad-11`, `#propiedad-12` y `#vendida-1` a `#vendida-4`, y `#propiedad-13` a `#propiedad-43` (las del catálogo de WhatsApp). Hay 37 vendidas: llevan `"availability": "https://schema.org/SoldOut"` y "(vendida)" o "(rentada)" al final del `name`; entre ellas están `#propiedad-7` (Jocotepec) y de `#propiedad-13` a `#propiedad-43`. Las de renta usan `LeaseOut` y un `UnitPriceSpecification` mensual (`unitCode: MON`).
+Hoy son 49 tarjetas escritas a mano: 11 disponibles y 38 vendidas (36 "Vendida" y 2 "Rentada"). El JSON-LD (`OfferCatalog`) tiene `numberOfItems: 51`: Yéucate, el Luviano (que cuenta como dos ofertas, venta y renta), Zoi, `#propiedad-1` a `#propiedad-11`, `#propiedad-12` y `#vendida-1` a `#vendida-4`, y `#propiedad-13` a `#propiedad-43` (las del catálogo de WhatsApp). Hay 38 vendidas: llevan `"availability": "https://schema.org/SoldOut"` y "(vendida)" o "(rentada)" al final del `name`; entre ellas están `#propiedad-1` (casa de Lomas de Independencia, vendida el 2026-12-04), `#propiedad-7` (Jocotepec) y de `#propiedad-13` a `#propiedad-43`. Las de renta usan `LeaseOut` y un `UnitPriceSpecification` mensual (`unitCode: MON`).
 
 ### Lógica relacionada (`js/principal.js`)
 
@@ -205,7 +205,7 @@ Hoy son 49 tarjetas escritas a mano: 12 disponibles y 37 vendidas (35 "Vendida" 
 - En las tarjetas del panel, "Ver ficha →" abre `propiedad.html?id=…` (evento GA `ver_ficha_propiedad`); en las vendidas del panel abre WhatsApp "Quiero algo similar", igual que las demás.
 - Mapa:
   - Las propiedades del panel con ubicación marcada se agregan como marcadores (su popup dice "Ver ficha →") y la leyenda se recalcula.
-  - El arreglo `propiedades` tiene 11 marcadores (lat, lng, zona, título y precio), **solo de propiedades disponibles**: las vendidas no van en el mapa. El número de la leyenda (`#mapaTotal`) lo calcula el script a partir del arreglo; el del HTML es solo de respaldo.
+  - El arreglo `propiedades` tiene 10 marcadores (desde el 2026-12-04, sin la casa de Lomas, vendida) (lat, lng, zona, título y precio), **solo de propiedades disponibles**: las vendidas no van en el mapa. El número de la leyenda (`#mapaTotal`) lo calcula el script a partir del arreglo; el del HTML es solo de respaldo.
   - Para geocodificar se usa Nominatim. Si la dirección no es exacta, se marca como "ubicación aproximada".
 
 ## 5b. Encabezado, portada y desarrollo Yéucate (2026-11-04)
@@ -557,7 +557,8 @@ El usuario pidió buscar en su Google Drive las fotos y videos de cada propiedad
 | `b8ba200` | Menú en celular de las subpáginas, áreas táctiles, `aria-hidden` en íconos, `DESIGN.md` y notas (2026-11-30) |
 | `374f6ef` | Archivos para publicar en Cloudflare Workers (`wrangler.jsonc`, `.assetsignore`, `_redirects`, `cloudflare/sitio.js`) y §5f (2026-12-02; Cloudflare lo publicó el 2026-12-03) |
 | `af18778` | Sección Reseñas en el panel (`resenas-panel.sql`, probado en PGlite), corte del menú del panel a 1800 px, guías y notas (2026-12-03; sin la imagen nueva para compartir) |
-| `163318c` | Carrusel de fotos en la ficha, 117 fotos de Drive de las 11 disponibles y `supabase/fotos-fichas.sql` (2026-12-04; sin la imagen nueva para compartir). Cloudflare lo publicó en ~30 s; las 128 fotos responden en el sitio. Esta fila quedó solo en la carpeta local |
+| `163318c` | Carrusel de fotos en la ficha, 117 fotos de Drive de las 11 disponibles y `supabase/fotos-fichas.sql` (2026-12-04; sin la imagen nueva para compartir). Cloudflare lo publicó en ~30 s; las 128 fotos responden en el sitio |
+| `137cf40` | Ficha: `?v=2` en `propiedad.css` y `propiedad.js` (error «No pudimos cargar la propiedad» por la caché, en Safari y Chrome de Android) y foto del comedor del Zoi recortada (2026-12-04; el usuario dijo «corrígelo»). Publicado en ~50 s; comprobado simulando Chrome de Android y en Safari del iPhone simulado. Esta fila quedó solo en la carpeta local |
 
 ## 10. Cómo se prueba
 
@@ -644,6 +645,11 @@ Del 2026-12-03 (reseñas en el panel, ver §7d):
 - [x] ~~Dar permiso para subir los cambios a GitHub.~~ El usuario dijo «Sí, súbela» (sin la imagen para compartir) y se subieron el 2026-12-03. Se dejaron fuera a propósito `index.html`, `og-preview.jpg` y `sitemap.xml`.
 - [ ] Volver a generar `supabase/GUIA-PANEL.pdf` con el punto 9 (hace falta Chrome sin interfaz fuera del sandbox).
 
+Del 2026-12-04 (casa de Lomas de Independencia vendida):
+
+- El usuario pidió marcarla como vendida («puedes poner como vendida esta propiedad?»; $4,750,000, id `60d2f40c-…`, foto `lomasindependenciapreguntan.jpeg`). En los archivos: la tarjeta escrita a mano pasó a ser la primera vendida (banda, «Quiero algo similar →», alt con «(vendida)»); el terreno de Bugambilias 2da Sección dejó de estar oculto para que sigan 7 visibles; JSON-LD `#propiedad-1` con `SoldOut` y «(vendida)»; quitada del mapa (`#mapaTotal` 10) y de «Propiedades destacadas» de los `llms`, agregada a «vendidas» sin precio; `sitemap.xml` (`lastmod` del inicio) y fecha de `llms-full.txt` al 2026-12-04. Probado con un panel simulado (configuración `demetrius-vendida-prueba`, puerto 8793): 11 disponibles, Lomas primera en «Vendidas», 10 marcadores, la ficha dice «Vendida» sin precio arriba, 0 errores.
+- [ ] **Lo que la cambia en la página en vivo es el panel:** Todas → «Casa En Venta» de Lomas de Independencia ($4,750,000) → «Marcar vendida». Mientras no se haga, Supabase dice «publicada» y la página la sigue mostrando disponible (el panel manda sobre las tarjetas escritas a mano).
+
 Del 2026-12-04 (carrusel de las fichas, ver §7e):
 
 - [x] ~~Dar permiso para subir a GitHub el carrusel.~~ El usuario lo vio en el enlace temporal y dijo «Sí, súbelo» (2026-12-04). Se subieron `propiedad.html`, `js/propiedad.js`, `css/propiedad.css`, `supabase/fotos-fichas.sql`, las 117 fotos y `CLAUDE.md`; se dejó fuera a propósito la imagen para compartir (`og-preview.jpg`, `index.html`, `sitemap.xml`).
@@ -665,7 +671,7 @@ Del 2026-12-03 (correo con el dominio):
 - [x] ~~(Recomendado) Agregar DMARC en Cloudflare DNS: TXT `_dmarc` con `v=DMARC1; p=none`.~~ Lo agregó el usuario el 2026-12-03 y se comprobó en el DNS público.
 - [ ] Probar que llega un correo de Gmail a `contacto@` y que la respuesta desde Zoho no cae en spam.
 - La cuenta de Cloudflare y los correos de recuperación se quedan en el Gmail, no en el correo del dominio (si el dominio se venciera, no llegaría el aviso).
-- La página sigue mostrando `inmobiliariademetrius@gmail.com`. Cambiarlo solo si el usuario lo pide (8 archivos, ver §1).
+- [x] ~~Cambiar el correo de la página a `contacto@`.~~ El usuario dijo «si cambialo» (2026-12-04); ver §1. La página no manda correos sola (los formularios van a WhatsApp y las reseñas a Supabase): el correo solo se muestra para escribir a mano. Pendiente de subir junto con la casa de Lomas vendida.
 
 Del 2026-11-30 (herramientas de diseño, ver §5e):
 
